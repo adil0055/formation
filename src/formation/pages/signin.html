@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formation's browser · sign in to your apps</title>
+<style>
+  :root { --night:#06102e; --sky:#0a2172; --cobalt:#1640c4; --ink:#0a1a3f; --red:#ff4b1f; --sun:#ffc425; --pink:#ff7cc6; --soft:#c9d6ff;
+    --serif:"Sitka Heading","Sitka Text",Georgia,serif; --sans:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; font:16px/1.55 var(--sans); color:#fff; background:radial-gradient(120% 90% at 80% 0%, #1a48cf 0%, var(--sky) 45%, var(--night) 100%); }
+  main { max-width: 920px; margin: 0 auto; padding: 56px 28px 64px; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:650; letter-spacing:.01em; }
+  .brand svg { width:30px; height:30px; }
+  h1 { font:600 clamp(30px,4.2vw,44px)/1.1 var(--serif); margin:34px 0 12px; max-width: 18ch; }
+  .lede { color:var(--soft); max-width: 62ch; margin:0 0 30px; font-size:17px; }
+  .apps { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:12px; }
+  .apps a { display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:16px; color:#fff; text-decoration:none; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14); transition:background .15s, transform .15s; }
+  .apps a:hover, .apps a:focus-visible { background:rgba(255,255,255,.14); transform:translateY(-1px); outline:none; }
+  .apps i { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; font:700 15px var(--sans); font-style:normal; color:var(--ink); background:var(--c,#fff); flex:none; }
+  .apps b { display:block; font-weight:650; }
+  .apps span { display:block; font-size:12.5px; color:var(--soft); }
+  h2 { font:600 22px var(--serif); margin:38px 0 12px; }
+  ul.notes { margin:0; padding:0; list-style:none; display:grid; gap:10px; max-width:66ch; }
+  ul.notes li { padding-left:22px; position:relative; color:#e6ecff; }
+  ul.notes li::before { content:""; position:absolute; left:0; top:.6em; width:8px; height:8px; border-radius:50%; background:var(--red); }
+  code { font:13.5px "Cascadia Mono",Consolas,monospace; background:rgba(255,255,255,.1); padding:2px 6px; border-radius:6px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#1640C4"/><circle cx="32" cy="32" r="14" fill="none" stroke="#8FB0FF" stroke-width="3"/><circle cx="32" cy="18" r="6.6" fill="#FF4B1F"/><circle cx="46" cy="32" r="6.6" fill="#FFC425"/><circle cx="32" cy="46" r="6.6" fill="#FF7CC6"/><circle cx="18" cy="32" r="6.6" fill="#FFFFFF"/></svg>Formation's browser</div>
+
+  <h1>Sign in to the apps your jumpers may use.</h1>
+  <p class="lede">Jumpers browse only here: a separate browser profile on this PC. Your own browser, and everything you are signed in to there, is never touched. Sign in only where you want help; everywhere else, jumpers see a sign-in page and stop.</p>
+
+  <nav class="apps" aria-label="Apps">
+    <a href="https://mail.google.com" style="--c:#ffffff"><i>M</i><div><b>Gmail</b><span>mail</span></div></a>
+    <a href="https://calendar.google.com" style="--c:#8fb0ff"><i>31</i><div><b>Google Calendar</b><span>meetings</span></div></a>
+    <a href="https://docs.google.com" style="--c:#6fa8ff"><i>D</i><div><b>Google Docs</b><span>documents</span></div></a>
+    <a href="https://www.notion.so/login" style="--c:#ffffff"><i>N</i><div><b>Notion</b><span>docs and wikis</span></div></a>
+    <a href="https://slack.com/signin" style="--c:#ff7cc6"><i>#</i><div><b>Slack</b><span>team chat</span></div></a>
+    <a href="https://linear.app/login" style="--c:#b9a4ff"><i>L</i><div><b>Linear</b><span>issues</span></div></a>
+    <a href="https://github.com/login" style="--c:#ffffff"><i>G</i><div><b>GitHub</b><span>code and issues</span></div></a>
+    <a href="https://www.figma.com/login" style="--c:#ff9a3d"><i>F</i><div><b>Figma</b><span>design</span></div></a>
+    <a href="https://app.hubspot.com/login" style="--c:#ff4b1f"><i>H</i><div><b>HubSpot</b><span>CRM</span></div></a>
+    <a href="https://airtable.com/login" style="--c:#ffc425"><i>A</i><div><b>Airtable</b><span>bases</span></div></a>
+    <a href="https://app.asana.com/-/login" style="--c:#ff7cc6"><i>A</i><div><b>Asana</b><span>projects</span></div></a>
+    <a href="https://trello.com/login" style="--c:#5ee6a0"><i>T</i><div><b>Trello</b><span>boards</span></div></a>
+  </nav>
+
+  <h2>Good to know</h2>
+  <ul class="notes">
+    <li>Anything that sends, posts, pays, submits or deletes still stops at a gear check and waits for your yes, with what the jumper did just before.</li>
+    <li>Type passwords yourself. Formation never types into a password field.</li>
+    <li>Any other site works too: type its address above and sign in.</li>
+    <li>Sign out here whenever you like. To make this browser forget everything, close it and delete the folder <code>%USERPROFILE%\.formation\browser</code>.</li>
+    <li>Open this page again any time with <code>formation signin</code>, or from the app: Gear &gt; Browser.</li>
+  </ul>
+</main>
+</body>
+</html>

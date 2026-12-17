@@ -1,0 +1,51 @@
+/* Formation's practice apps: an inbox, an issue tracker, docs and team chat with made-up data.
+   Built like the web apps people use (same accessibility tree, same events), so a practice jump
+   shows what jumpers do in Gmail, Linear, Notion and Slack without touching anything real. */
+:root {
+  --bg: #f5f6fa; --panel: #ffffff; --line: #e5e8f0; --line2: #d7dbe7; --ink: #0f172a; --muted: #64748b; --faint: #94a3b8;
+  --accent: #2563eb; --accent-soft: #e8efff; --ok: #16a34a; --warn: #d97706; --bad: #dc2626;
+  --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --mono: "Cascadia Mono", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; font: 14px/1.45 var(--sans); color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.app { display: grid; grid-template-columns: 200px minmax(0, 1fr); height: calc(100vh - 26px); }
+.side { background: #fbfbfd; border-right: 1px solid var(--line); padding: 14px 10px; display: flex; flex-direction: column; gap: 2px; overflow: auto; }
+.ws { display: flex; align-items: center; gap: 9px; padding: 4px 8px 14px; font: 600 14.5px var(--display); }
+.ws .logo { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; color: #fff; font: 700 13px var(--display); background: var(--accent); }
+.side .sec { font-size: 11.5px; font-weight: 600; color: var(--faint); text-transform: uppercase; letter-spacing: .06em; padding: 14px 8px 6px; }
+.nav { all: unset; display: flex; align-items: center; gap: 9px; padding: 6px 9px; border-radius: 8px; color: #334155; cursor: pointer; font-size: 13.5px; }
+.nav:hover { background: #eef1f7; }
+.nav[aria-current="true"], .nav[aria-current="page"] { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+.nav .n { margin-left: auto; font-size: 12px; color: var(--muted); font-weight: 600; }
+.main { display: flex; flex-direction: column; min-width: 0; height: calc(100vh - 26px); }
+.top { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-bottom: 1px solid var(--line); background: var(--panel); min-height: 56px; }
+.top h1 { font: 600 16px var(--display); margin: 0; }
+.top .crumb { color: var(--muted); font-size: 13px; }
+.grow { flex: 1; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 34px; padding: 0 14px; border-radius: 9px; border: 1px solid var(--line2); background: var(--panel); font-weight: 600; font-size: 13px; }
+.btn:hover { background: #f3f5fa; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { filter: brightness(1.06); }
+.field { width: 100%; border: 1px solid var(--line2); border-radius: 10px; padding: 9px 11px; background: #fff; outline: none; }
+.field:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+textarea.field { resize: vertical; min-height: 88px; }
+.av { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 700 11.5px var(--display); color: #fff; flex: none; background: var(--c, #64748b); }
+.chip { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: #f1f4f9; color: #475569; white-space: nowrap; }
+.toast { position: fixed; left: 50%; bottom: 40px; transform: translate(-50%, 16px); opacity: 0; transition: .25s; background: var(--ink); color: #fff; padding: 9px 14px; border-radius: 10px; font-weight: 600; font-size: 13px; pointer-events: none; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.status { position: fixed; left: 0; right: 0; bottom: 0; height: 26px; margin: 0; padding: 0 14px; line-height: 25px; font-size: 11.5px; color: var(--muted); background: #fff; border-top: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.muted { color: var(--muted); }
+.flash { animation: flash 1.6s ease-out; }
+@keyframes flash { from { background: #fff7d6; } to { background: transparent; } }
+@media (max-width: 720px) {
+  .app { grid-template-columns: 58px minmax(0, 1fr); }
+  .side { padding: 12px 6px; }
+  .side .sec, .nav .t, .ws .name, .nav .n { display: none; }
+  .nav { justify-content: center; padding: 8px 0; }
+  .ws { justify-content: center; padding: 2px 0 12px; }
+}

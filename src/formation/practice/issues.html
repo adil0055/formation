@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Issues · Formation practice</title>
+<link rel="stylesheet" href="practice.css">
+<style>
+  :root { --accent: #6d5efc; --accent-soft: #efedff; }
+  .list { overflow: auto; padding: 6px 0 20px; }
+  .group { font-size: 12px; font-weight: 600; color: var(--muted); padding: 14px 18px 6px; display: flex; gap: 8px; align-items: center; }
+  .issue { display: grid; grid-template-columns: 18px 74px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 9px 18px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  .issue .id { font: 12.5px var(--mono); color: var(--muted); }
+  .issue .title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ring { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--c, #94a3b8); }
+  .ring.prog { background: conic-gradient(var(--c) 0 50%, transparent 50% 100%); }
+  .ring.done { background: var(--c); }
+  .prio { font-size: 12px; font-weight: 700; color: var(--pc, #94a3b8); width: 54px; }
+  .new { display: none; margin: 14px 18px 4px; background: var(--panel); border: 1px solid var(--line2); border-radius: 14px; padding: 14px; box-shadow: 0 14px 40px -22px rgba(15, 23, 42, .35); }
+  .new.open { display: block; }
+  .new .title-in { border: 0; font: 600 17px var(--display); padding: 4px 2px 8px; width: 100%; outline: none; }
+  .new textarea { border: 0; box-shadow: none; padding: 4px 2px; min-height: 74px; }
+  .new textarea:focus { box-shadow: none; }
+  .pr { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; align-items: center; }
+  .pr button { height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line2); background: #fff; font-size: 12.5px; font-weight: 600; }
+  .pr button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: #3b2fd9; }
+  .bar { display: flex; gap: 8px; justify-content: flex-end; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" aria-label="Teams">
+    <div class="ws"><span class="logo">O</span><span class="name">Orbit</span></div>
+    <button class="nav"><span class="t">My issues</span></button>
+    <button class="nav"><span class="t">Inbox</span></button>
+    <div class="sec">Engineering</div>
+    <button class="nav" aria-current="page"><span class="t">All issues</span><span class="n" id="count"></span></button>
+    <button class="nav"><span class="t">Active cycle</span></button>
+    <button class="nav"><span class="t">Backlog</span></button>
+    <div class="sec">Customers</div>
+    <button class="nav"><span class="t">Acme Robotics</span></button>
+  </aside>
+  <main class="main">
+    <div class="top"><span class="crumb">Engineering ›</span><h1>All issues</h1><span class="grow"></span><button class="btn primary" id="newBtn">New issue</button></div>
+    <section class="new" id="new" aria-label="New issue">
+      <input class="title-in" id="title" aria-label="Issue title" placeholder="Issue title">
+      <textarea class="field" id="desc" aria-label="Description" placeholder="Add a description…"></textarea>
+      <div class="pr" role="group" aria-label="Priority"><span class="muted" style="font-size:12.5px;margin-right:4px">Priority</span>
+        <button data-p="Urgent" aria-pressed="false">Urgent</button><button data-p="High" aria-pressed="false">High</button><button data-p="Medium" aria-pressed="false">Medium</button><button data-p="Low" aria-pressed="false">Low</button></div>
+      <div class="bar"><button class="btn" id="cancel">Cancel</button><button class="btn primary" id="create">Create issue</button></div>
+    </section>
+    <section class="list" id="list" aria-label="Issues"></section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<p class="status" id="status" role="status" aria-live="polite">7 issues</p>
+<script>
+const issues = [
+  {id: "ORB-142", title: "Export shared views as CSV", state: "prog", prio: "Medium", who: "LP", c: "#0891b2"},
+  {id: "ORB-141", title: "Search results flicker while typing", state: "prog", prio: "High", who: "MC", c: "#7c3aed"},
+  {id: "ORB-140", title: "Rate-limit the public API by workspace", state: "todo", prio: "Medium", who: "LP", c: "#0891b2"},
+  {id: "ORB-139", title: "Dark mode for the billing page", state: "todo", prio: "Low", who: "PS", c: "#db2777"},
+  {id: "ORB-138", title: "Onboarding checklist skips step 3", state: "todo", prio: "High", who: "MC", c: "#7c3aed"},
+  {id: "ORB-137", title: "Tuesday deploy: sign-in service upgrade", state: "done", prio: "Urgent", who: "LP", c: "#0891b2"},
+  {id: "ORB-136", title: "Faster cold start for search", state: "done", prio: "Medium", who: "PS", c: "#db2777"},
+];
+const PRIO = {Urgent: "#dc2626", High: "#ea580c", Medium: "#ca8a04", Low: "#64748b", "": "#94a3b8"};
+const STATE = {todo: ["Todo", "#94a3b8"], prog: ["In progress", "#eab308"], done: ["Done", "#6d5efc"]};
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+let prio = "", next = 143;
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 2200); }
+function render(flashId) {
+  const order = ["prog", "todo", "done"];
+  $("#list").innerHTML = order.map(st => {
+    const rows = issues.filter(i => i.state === st);
+    if (!rows.length) return "";
+    return `<div class="group"><span class="ring ${st === "todo" ? "" : st}" style="--c:${STATE[st][1]}"></span>${STATE[st][0]} <span>${rows.length}</span></div>` + rows.map(i =>
+      `<div class="issue${i.id === flashId ? " flash" : ""}" role="listitem" aria-label="${i.id} ${esc(i.title)}, ${STATE[i.state][0]}, priority ${i.prio || "none"}">
+        <span class="ring ${i.state === "todo" ? "" : i.state}" style="--c:${STATE[i.state][1]}"></span><span class="id">${i.id}</span><span class="title">${esc(i.title)}</span>
+        <span class="prio" style="--pc:${PRIO[i.prio]}">${i.prio || "—"}</span><span class="av" style="--c:${i.c}">${i.who}</span></div>`).join("");
+  }).join("");
+  $("#count").textContent = issues.length;
+}
+function openNew() { $("#new").classList.add("open"); $("#title").focus(); }
+function closeNew() { $("#new").classList.remove("open"); $("#title").value = ""; $("#desc").value = ""; setPrio(""); }
+function setPrio(p) { prio = p; for (const b of document.querySelectorAll(".pr button")) b.setAttribute("aria-pressed", String(b.dataset.p === p)); }
+function create() {
+  const title = $("#title").value.trim();
+  if (!title) { toast("Give the issue a title"); return; }
+  const id = `ORB-${next++}`;
+  issues.unshift({id, title, desc: $("#desc").value.trim(), state: "todo", prio, who: "You", c: "#0f172a"});
+  const p = prio;
+  closeNew(); render(id);
+  toast(`Created ${id}`);
+  $("#status").textContent = `Created ${id}: ${title}${p ? ` (${p})` : ""}`;
+}
+$("#newBtn").onclick = openNew;
+$("#cancel").onclick = closeNew;
+$("#create").onclick = create;
+for (const b of document.querySelectorAll(".pr button")) b.onclick = () => setPrio(b.dataset.p === prio ? "" : b.dataset.p);
+render();
+</script>
+</body>
+</html>

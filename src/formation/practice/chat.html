@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat · Formation practice</title>
+<link rel="stylesheet" href="practice.css">
+<style>
+  :root { --accent: #0f766e; --accent-soft: #e2f5f2; }
+  .ws .logo { background: #0f766e; }
+  .msgs { flex: 1; overflow: auto; padding: 10px 0 12px; display: flex; flex-direction: column; }
+  .day { text-align: center; font-size: 12px; color: var(--muted); margin: 10px 0; }
+  .m { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px; padding: 7px 18px; }
+  .m:hover { background: #f8fafb; }
+  .m .av { width: 34px; height: 34px; border-radius: 9px; }
+  .m b { font-weight: 650; }
+  .m .t { color: var(--muted); font-size: 12px; margin-left: 6px; }
+  .m p { margin: 2px 0 0; }
+  .composer { margin: 0 16px 16px; border: 1px solid var(--line2); border-radius: 14px; background: #fff; padding: 10px 12px 8px; }
+  .composer:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .editor { outline: none; min-height: 40px; max-height: 160px; overflow: auto; white-space: pre-wrap; }
+  .editor:empty::before { content: attr(data-placeholder); color: #a7b0bd; }
+  .cbar { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .hint { font-size: 12px; color: var(--faint); }
+  .topic { color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" aria-label="Channels">
+    <div class="ws"><span class="logo">O</span><span class="name">Orbit</span></div>
+    <div class="sec">Channels</div>
+    <div id="channels"></div>
+    <div class="sec">Direct messages</div>
+    <button class="nav"><span class="av" style="--c:#7c3aed;width:20px;height:20px;font-size:9px">MC</span><span class="t">Maya Chen</span></button>
+    <button class="nav"><span class="av" style="--c:#0891b2;width:20px;height:20px;font-size:9px">LP</span><span class="t">Leo Park</span></button>
+  </aside>
+  <main class="main">
+    <div class="top"><h1 id="chTitle"># general</h1><span class="topic" id="topic"></span></div>
+    <section class="msgs" id="msgs" aria-label="Messages" aria-live="polite"></section>
+    <div class="composer">
+      <div class="editor" id="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Message #general" data-placeholder="Message #general"></div>
+      <div class="cbar"><span class="hint">Enter to send · Shift+Enter for a new line</span><span class="grow"></span><button class="btn primary" id="send" aria-label="Send">Send</button></div>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<p class="status" id="status" role="status" aria-live="polite">#general · nothing posted yet</p>
+<script>
+const channels = {
+  general: {topic: "Company-wide news", msgs: [["Maya Chen", "#7c3aed", "9:02 AM", "Reminder: the Acme renewal call is Thursday at 3 pm."], ["Leo Park", "#0891b2", "9:05 AM", "CSV export ships today 🚀"]]},
+  support: {topic: "Customer issues, live", msgs: [["Priya Shah", "#db2777", "9:20 AM", "Acme Robotics says Safari sign-in is broken since Tuesday. Anyone on it?"], ["Leo Park", "#0891b2", "9:24 AM", "Looking now. Tuesday's sign-in upgrade is the suspect."]]},
+  eng: {topic: "Builds, deploys, reviews", msgs: [["Leo Park", "#0891b2", "8:51 AM", "Deploy train leaves at 4 pm."]]},
+  sales: {topic: "Deals and renewals", msgs: [["Maya Chen", "#7c3aed", "Yesterday", "Acme renewal: 120 seats, quote due Monday."]]},
+};
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+let current = "general";
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 2200); }
+function initials(n) { return n === "You" ? "You" : n.split(/\s+/).map(w => w[0]).join("").slice(0, 2); }
+function renderChannels() {
+  $("#channels").innerHTML = Object.keys(channels).map(c => `<button class="nav" data-c="${c}" aria-label="# ${c}" aria-current="${c === current}"><span class="t"># ${c}</span></button>`).join("");
+  for (const b of document.querySelectorAll("#channels .nav")) b.onclick = () => openChannel(b.dataset.c);
+}
+function renderMsgs(flash) {
+  const ch = channels[current];
+  $("#msgs").innerHTML = `<div class="day">Today</div>` + ch.msgs.map(([who, color, t, text], i) =>
+    `<div class="m${flash && i === ch.msgs.length - 1 ? " flash" : ""}"><span class="av" style="--c:${color}">${esc(initials(who))}</span><div><b>${esc(who)}</b><span class="t">${esc(t)}</span><p>${esc(text)}</p></div></div>`).join("");
+  $("#msgs").scrollTop = 1e6;
+}
+function openChannel(c) {
+  current = c;
+  $("#chTitle").textContent = "# " + c; $("#topic").textContent = channels[c].topic;
+  const ed = $("#editor"); ed.setAttribute("aria-label", "Message #" + c); ed.dataset.placeholder = "Message #" + c;
+  renderChannels(); renderMsgs();
+  $("#status").textContent = `#${c}`;
+}
+function send() {
+  const ed = $("#editor"), text = ed.innerText.trim();
+  if (!text) return;
+  channels[current].msgs.push(["You", "#0f172a", "just now", text]);
+  ed.innerText = "";
+  renderMsgs(true);
+  toast(`Posted in #${current}`);
+  $("#status").textContent = `Posted in #${current}: ${text}`;
+}
+$("#send").onclick = send;
+$("#editor").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
+openChannel("general");
+</script>
+</body>
+</html>

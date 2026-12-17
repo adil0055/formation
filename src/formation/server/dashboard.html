@@ -1,0 +1,1621 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formation</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%231640C4'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%238FB0FF' stroke-width='3'/%3E%3Ccircle cx='32' cy='18' r='6.6' fill='%23FF4B1F'/%3E%3Ccircle cx='46' cy='32' r='6.6' fill='%23FFC425'/%3E%3Ccircle cx='32' cy='46' r='6.6' fill='%23FF7CC6'/%3E%3Ccircle cx='18' cy='32' r='6.6' fill='%23fff'/%3E%3C/svg%3E">
+<script>document.documentElement.className = "js" + (matchMedia("(prefers-reduced-motion: reduce)").matches ? "" : " motion");</script>
+<style>
+:root{
+  --night:#06102e; --deep:#0a1a4a; --sky:#0a2172; --cobalt:#1640c4; --haze:#eef4ff; --ink:#0a1a3f;
+  --red:#ff4b1f; --sun:#ffc425; --pink:#ff7cc6;
+  --text:#eef3ff; --soft:#c5d0ee; --muted:#95a5d2; --faint:#6f81b5;
+  --line:rgba(170,195,255,.13); --line2:rgba(170,195,255,.24);
+  --ok:#5ee6a0; --wait:#ffb020; --bad:#ff6b6b;
+  --serif:"Sitka Heading","Sitka Display","Sitka Text","Newsreader",Georgia,"Times New Roman",serif;
+  --sans:"Segoe UI Variable Text","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:"Cascadia Mono","Cascadia Code",Consolas,ui-monospace,monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+html{color-scheme:dark;scroll-padding-top:110px}
+html,body{margin:0}
+body{min-height:100vh;color:var(--text);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased;background:#08154a;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:
+  radial-gradient(900px 520px at 50% -180px,rgba(42,99,226,.6),transparent 70%),
+  linear-gradient(180deg,#0b2274 0%,#0a1b5e 32%,#081650 64%,#06102e 100%)}
+.sky{position:fixed;inset:0 0 auto;height:380px;z-index:-1;pointer-events:none;overflow:hidden;--cl:#fff;--cs:#c7d9ff}
+.sky svg{position:absolute}
+.sky .c1{width:360px;height:168px;left:-90px;top:150px;opacity:.06}
+.sky .c2{width:250px;height:117px;right:-70px;top:70px;opacity:.05}
+.sky .c3{width:180px;height:84px;right:22%;top:250px;opacity:.035}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:disabled{cursor:default;opacity:.45}
+input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #9cc0ff;outline-offset:2px}
+kbd{font:600 11px/1 var(--sans);padding:3px 6px;border-radius:6px;border:1px solid var(--line2);background:rgba(255,255,255,.06);color:var(--soft);white-space:nowrap}
+.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
+
+/* ---------------------------------------------------------------- header */
+.top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:8px;height:56px;padding:0 10px 0 14px;background:#0a1a5c;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;font:600 19px/1 var(--serif)}
+.brand svg{width:26px;height:26px}
+.status{display:inline-flex;align-items:center;gap:7px;margin-left:4px;padding:5px 11px 5px 9px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-weight:600;font-size:12.5px;white-space:nowrap;min-width:0}
+.status .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.status .clock{color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+.status .clock:empty{display:none}
+.status[data-s=planning] .dot{background:var(--sun)}
+.status[data-s=flying] .dot{background:#fff}
+.status[data-s=held] .dot{background:var(--soft)}
+.motion .status[data-s=planning] .dot,.motion .status[data-s=flying] .dot{animation:pulse 1.1s ease-in-out infinite}
+.status[data-s=ask]{background:rgba(255,176,32,.16);border-color:rgba(255,176,32,.5);color:#ffd88a}
+.status[data-s=ask] .dot{background:var(--wait)}
+.status[data-s=failed] .dot,.status[data-s=stopped] .dot,.status[data-s=offline] .dot{background:var(--bad)}
+.top .sp{flex:1}
+.ib{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;color:var(--soft);flex:none}
+.ib:hover{background:rgba(255,255,255,.08);color:#fff}
+.ib[aria-pressed=true]{color:#fff}
+.ib .on{display:none}.ib[aria-pressed=true] .on{display:block}.ib[aria-pressed=true] .off{display:none}
+.flyonly{display:none!important}
+body.flying .flyonly{display:inline-flex!important}
+.stopbtn{gap:7px;height:34px;padding:0 11px;border-radius:10px;font-weight:650;font-size:13px;color:#ffd0c4;background:rgba(255,75,31,.14);border:1px solid rgba(255,75,31,.42);align-items:center}
+.stopbtn:hover{background:rgba(255,75,31,.24);color:#fff}
+.stopbtn kbd{border-color:rgba(255,75,31,.4);background:rgba(255,75,31,.12);color:#ffd0c4}
+
+/* ------------------------------------------------------------------- tabs */
+.tabs{position:sticky;top:56px;z-index:35;display:flex;gap:4px;padding:8px 14px 12px;background:linear-gradient(#0a1a5c 74%,rgba(10,26,92,0))}
+.tab{display:inline-flex;gap:7px;align-items:center;justify-content:center;flex:1;max-width:170px;height:36px;border-radius:11px;font-weight:600;color:var(--muted)}
+.tab:hover{color:#fff}
+.tab[aria-selected=true]{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.tab .n{font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.1);color:var(--soft)}
+.tab .n:empty{display:none}
+main{max-width:1120px;margin:0 auto;padding:0 14px 150px}
+.view{display:none}
+body[data-view=jump] #v-jump,body[data-view=log] #v-log,body[data-view=gear] #v-gear{display:block}
+.col{max-width:760px;margin-left:auto;margin-right:auto}
+
+/* ---------------------------------------------------------------- buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 15px;border-radius:12px;font-weight:650;font-size:14px;background:rgba(255,255,255,.07);border:1px solid var(--line2);color:#fff;white-space:nowrap}
+.btn:hover{background:rgba(255,255,255,.13)}
+.btn.red{background:var(--red);border-color:transparent;color:var(--ink)}
+.btn.red:hover{background:#ff6a43}
+.btn.small{height:32px;padding:0 11px;font-size:13px;border-radius:10px}
+.btn kbd{background:rgba(10,26,63,.14);border-color:rgba(10,26,63,.22);color:inherit}
+.btn.red kbd{color:var(--ink)}
+.link{color:#a9c4ff;text-decoration:underline;text-underline-offset:3px}
+
+/* ------------------------------------------------------------------ jump: idle */
+.hero{text-align:center;padding:14px 0 0}
+.ring{display:block;width:190px;height:190px;margin:0 auto -10px;overflow:visible}
+.ring .trail{fill:none;stroke-linecap:round;opacity:.55}
+.motion .ring .spin{transform-box:fill-box;transform-origin:center;animation:spin 90s linear infinite}
+.ring .j{transition:transform .5s var(--ease),opacity .5s}
+.ring.broken .j{opacity:0}
+.ring.broken .j1{transform:translate(0,-70px)}.ring.broken .j2{transform:translate(70px,0)}.ring.broken .j3{transform:translate(0,70px)}.ring.broken .j4{transform:translate(-70px,0)}
+.hero h1{font:600 clamp(25px,5.6vw,34px)/1.12 var(--serif);margin:0 0 8px;letter-spacing:-.005em}
+.brainline{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);padding:3px 10px;border-radius:999px;border:1px solid var(--line)}
+.brainline b{color:var(--soft);font-weight:600}
+.brainline i{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.brainline.none i{background:var(--wait)}
+.dive{margin:18px auto 0;background:#fbfcff;color:var(--ink);border-radius:20px;box-shadow:0 22px 60px -22px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.5)}
+.dive textarea{display:block;width:100%;border:0;outline:0;resize:none;background:transparent;color:var(--ink);font:500 18px/1.45 var(--sans);padding:17px 18px 4px;min-height:62px;max-height:240px}
+.dive textarea::placeholder{color:#6b7aa5}
+.dive .row{display:flex;align-items:center;gap:8px;padding:8px 10px 10px 12px}
+.dive .hint{flex:1;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#5b6a96;min-width:0}
+.dive .hint kbd{background:#eef2fb;border-color:#d5ddef;color:#3b4a76}
+.mic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;color:#33427a;background:#eef2fb;flex:none}
+.mic:hover{background:#e2e8f7}
+.mic.on{background:var(--red);color:var(--ink)}
+.motion .mic.on{animation:pulse 1s ease-in-out infinite}
+.btn.plain{background:#eef2fb;border-color:#d5ddef;color:#22306a}
+.btn.plain:hover{background:#e2e8f7}
+.look{margin-top:10px;padding:10px 12px 12px;border-radius:14px;background:rgba(255,255,255,.045);border:1px dashed var(--line2)}
+.lkh{display:flex;gap:4px 8px;align-items:baseline;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.lkh b{color:#fff;font-weight:650}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.jc{display:inline-flex;align-items:center;gap:7px;padding:4px 11px 4px 4px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-size:12.5px;max-width:100%;min-width:0}
+.jc .app{font-weight:650;white-space:nowrap}
+.jc .job{color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:240px}
+.av{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--c,#fff);color:var(--ink);font:750 13px/1 var(--sans);flex:none}
+.av.s{width:22px;height:22px;font-size:11px}
+.av.xs{width:18px;height:18px;font-size:10px}
+.sec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:26px 0 10px}
+.sec h2{font:600 18px/1.2 var(--serif);margin:0}
+.sec .more{font-size:12.5px;color:var(--muted)}
+.loads{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.load{display:grid;gap:5px;text-align:left;padding:12px 14px 13px;border-radius:15px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.load:hover{background:rgba(255,255,255,.085);border-color:var(--line2)}
+.load b{font-weight:650}
+.load span{color:var(--muted);font-size:12.5px;line-height:1.4}
+.dots{display:inline-flex;gap:4px;align-items:center}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.dots i.x{background:transparent;box-shadow:inset 0 0 0 2px var(--c)}
+.rrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:13px;border:1px solid transparent}
+.rrow:hover{background:rgba(255,255,255,.05);border-color:var(--line)}
+.rrow .q{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrow .m{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.memline{display:flex;gap:10px;align-items:center;margin-top:14px;padding:11px 14px;border-radius:14px;background:rgba(94,230,160,.07);border:1px solid rgba(94,230,160,.22);font-size:13px;color:var(--soft)}
+.memline .i{color:var(--ok)}
+.memline b{color:#fff}
+
+/* ------------------------------------------------------------------- plan */
+.plan{margin-top:14px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid var(--line2);overflow:hidden}
+.plan .phd{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.plan .phd h2{font:600 20px/1.2 var(--serif);margin:0}
+.plan .phd span{color:var(--muted);font-size:12.5px}
+.prow{display:grid;grid-template-columns:auto 1fr auto;gap:8px 12px;padding:12px 16px;border-bottom:1px solid var(--line);align-items:start}
+.prow .pt{width:100%;border:0;border-radius:8px;background:transparent;font-weight:650;font-size:15px;padding:4px 6px;margin:-4px -6px 0}
+.prow .pk{width:100%;border:1px solid transparent;border-radius:9px;background:rgba(4,12,42,.35);color:var(--soft);font-size:13px;line-height:1.45;padding:7px 9px;resize:vertical;min-height:52px}
+.prow .pt:hover,.prow .pk:hover{background:rgba(4,12,42,.45)}
+.prow .pt:focus,.prow .pk:focus{outline:2px solid #9cc0ff;background:rgba(4,12,42,.6)}
+.prow .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.bound{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font-size:12px;color:var(--soft);background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.bound .i{width:13px;height:13px}
+.plan .pnote{display:flex;gap:8px;align-items:flex-start;padding:10px 16px;color:var(--muted);font-size:12.5px;border-bottom:1px solid var(--line)}
+.plan .pf{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;flex-wrap:wrap}
+.skel{height:12px;border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.13),rgba(255,255,255,.05));background-size:200% 100%}
+.motion .skel{animation:shimmer 1.3s linear infinite}
+.plan .reply{padding:14px 16px;color:var(--soft)}
+
+/* -------------------------------------------------------------------- run */
+.runhead{display:flex;gap:12px;align-items:flex-start;margin-top:4px;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.runhead .mk{width:40px;height:40px;flex:none;margin-top:2px}
+.runhead h2{font:600 19px/1.28 var(--serif);margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;white-space:pre-line}
+.runhead .sub{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;color:var(--muted);font-size:12.5px;margin-top:5px}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:650;background:rgba(255,255,255,.08);color:var(--soft)}
+.tag.memo{background:rgba(94,230,160,.12);color:var(--ok)}
+.tag .i{width:12px;height:12px}
+.coach{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:10px 14px;border-radius:14px;background:rgba(255,196,37,.1);border:1px solid rgba(255,196,37,.32);font-size:13px;color:#ffe6a6}
+.coach .i{color:var(--sun);margin-top:1px}
+.landing{margin-top:12px;padding:18px 18px 16px;border-radius:20px;background:linear-gradient(180deg,rgba(94,230,160,.14),rgba(94,230,160,.035));border:1px solid rgba(94,230,160,.38)}
+.landing.partial{background:linear-gradient(180deg,rgba(255,176,32,.13),rgba(255,176,32,.03));border-color:rgba(255,176,32,.4)}
+.landing.none{background:linear-gradient(180deg,rgba(255,107,107,.13),rgba(255,107,107,.03));border-color:rgba(255,107,107,.4)}
+.landing .k{display:flex;gap:7px;align-items:center;font-weight:650;font-size:13px;color:var(--ok)}
+.landing.partial .k{color:#ffd88a}.landing.none .k{color:#ffadad}
+.landing h2{font:600 clamp(23px,4.8vw,30px)/1.15 var(--serif);margin:6px 0 12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{padding:10px 12px;border-radius:12px;background:rgba(4,12,40,.38)}
+.stat b{display:block;font:650 20px/1.15 var(--sans);font-variant-numeric:tabular-nums}
+.stat span{display:block;color:var(--muted);font-size:12px;line-height:1.3;margin-top:2px}
+.miss{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(255,107,107,.08);border:1px solid rgba(255,107,107,.25)}
+.miss h3{margin:0 0 6px;font-size:13px;color:#ffc0c0}
+.miss ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:13px}
+.miss li{display:flex;gap:8px;align-items:flex-start}
+.trust{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;font-size:12.5px;color:var(--soft)}
+.trust .i{color:var(--ok);margin-top:1px;width:16px;height:16px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.reply{margin-top:12px;color:var(--soft);font-size:13.5px}
+.reply:empty{display:none}
+
+/* ------------------------------------------------------------------ lanes */
+.lanes{display:grid;gap:12px;margin-top:12px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:980px){.lanes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* on wide screens, three, five or six jumpers sit side by side instead of leaving one lane alone on a row */
+@media (min-width:1180px){.lanes[data-n="3"],.lanes[data-n="5"],.lanes[data-n="6"]{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1440px){body[data-phase=flying] main,body[data-phase=landed] main{max-width:1380px}.lanes[data-n="7"],.lanes[data-n="8"]{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.lane{position:relative;border-radius:18px;background:rgba(9,24,78,.7);border:1px solid var(--line);overflow:hidden}
+.lane::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c);opacity:.9}
+.lane:focus-visible{outline:2px solid #9cc0ff;outline-offset:2px}
+.motion .lane.enter{animation:dropin .65s var(--ease) both;animation-delay:var(--d,0ms)}
+.lh{display:flex;align-items:center;gap:10px;padding:12px 12px 10px 15px}
+.lh .who{flex:1;min-width:0}
+.lh .t{display:block;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lh .app{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:650;background:rgba(255,255,255,.07);color:var(--soft);white-space:nowrap;flex:none}
+.st .i{width:13px;height:13px}
+.st[data-s=act],.st[data-s=think],.st[data-s=memory]{color:#fff}
+.st[data-s=memory]{background:rgba(94,230,160,.12)}
+.st[data-s=done]{background:rgba(94,230,160,.15);color:var(--ok)}
+.st[data-s=ask]{background:rgba(255,176,32,.18);color:#ffd88a}
+.st[data-s=held],.st[data-s=taken]{background:rgba(255,255,255,.14);color:#fff}
+.st[data-s=failed],.st[data-s=error],.st[data-s=stopped]{background:rgba(255,107,107,.15);color:#ffb3b3}
+.st[data-s=asked]{background:rgba(255,176,32,.14);color:#ffd88a}
+.screen{position:relative;margin:0 12px;height:clamp(150px,27vh,250px);border-radius:12px;background:#040c2a;overflow:hidden;display:grid;place-items:center;border:1px solid rgba(255,255,255,.05)}
+.ph{display:grid;justify-items:center;gap:10px;color:var(--muted);font-size:13px;text-align:center;padding:10px}
+.spinner{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.14);border-top-color:var(--c)}
+.motion .spinner{animation:rot .9s linear infinite}
+.shot{position:relative;display:none}
+.screen.has .shot{display:block}
+.screen.has .ph{display:none}
+.shot img{display:block;width:100%;height:100%;border-radius:5px}
+.cur{position:absolute;left:0;top:0;width:22px;height:22px;margin:-2px 0 0 -2px;color:var(--c);opacity:0;pointer-events:none}
+.motion .cur{transition:left .3s var(--ease),top .3s var(--ease),opacity .2s}
+.cur.on{opacity:1}
+.cur svg{width:22px;height:22px;display:block}
+.cur .ping{position:absolute;left:-7px;top:-7px;width:18px;height:18px;border-radius:50%;border:2px solid var(--c);opacity:0}
+.motion .cur.hit .ping{animation:ping .6s ease-out}
+.aview{position:absolute;inset:0;margin:0;padding:10px 12px;overflow:auto;font:11.5px/1.5 var(--mono);color:#cfe0ff;background:#040c2a;white-space:pre-wrap;display:none}
+.screen.textview .aview{display:block}
+.cover{position:absolute;inset:0;z-index:2;display:none;place-items:center;text-align:center;background:rgba(4,12,42,.95);padding:16px}
+.lane.held .cover,.lane.taken .cover{display:grid}
+.cover p{margin:0}
+.cover .ct{font:600 18px/1.2 var(--serif)}
+.cover .cs{color:var(--soft);font-size:12.5px;margin:6px auto 12px;max-width:300px}
+.now{display:flex;gap:8px;align-items:center;padding:10px 14px 2px 15px;font-size:13px;min-height:34px}
+.now span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.now .i{color:var(--c);width:16px;height:16px}
+.steps{list-style:none;margin:0;padding:4px 14px 8px 15px;display:grid;gap:2px}
+.steps li{display:flex;gap:8px;font-size:12.5px;color:var(--soft);align-items:baseline;min-width:0}
+.steps .k{width:14px;text-align:center;flex:none;color:var(--muted)}
+.steps .ok .k{color:var(--ok)}.steps .bad .k{color:var(--bad)}
+.steps .thought{color:var(--muted)}
+.steps .tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.steps .ms{color:var(--faint);font-size:11.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.answer{margin:4px 12px 10px;padding:10px 12px;border-radius:12px;background:rgba(94,230,160,.08);border:1px solid rgba(94,230,160,.24);font-size:13.5px}
+.answer p{margin:0;white-space:pre-wrap;word-break:break-word}
+.lane.fail .answer{background:rgba(255,107,107,.08);border-color:rgba(255,107,107,.26)}
+.lane.askd .answer{background:rgba(255,176,32,.08);border-color:rgba(255,176,32,.26)}
+.answer .aa{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.lf{display:flex;align-items:center;gap:10px;padding:4px 6px 6px 15px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;min-height:44px}
+.lf .fs{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.lf .ft,.lf .fm{white-space:nowrap;flex:none}
+.lf .ctl{margin-left:auto;display:flex;gap:2px;flex:none}
+.lf .ib{width:34px;height:34px}
+.lane.finished .lf [data-act=hold],.lane.finished .lf [data-act=take],.lane.finished .lf [data-act=pull]{display:none}
+.card{border-radius:18px;background:rgba(255,255,255,.05);border:1px solid var(--line);padding:14px 16px;margin-top:12px}
+.card h3{margin:0;font:600 16px/1.2 var(--serif)}
+.tlh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:10px}
+.tlh span{font-size:12px;color:var(--muted)}
+.tl{display:grid;gap:7px}
+.tl .row{display:grid;grid-template-columns:minmax(70px,120px) 1fr;gap:10px;align-items:center}
+.tl .nm{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;min-width:0}
+.tl .nm span{overflow:hidden;text-overflow:ellipsis}
+.track{position:relative;height:10px;border-radius:5px;background:rgba(255,255,255,.06)}
+.bar{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--c);min-width:3px}
+.bar.waiting{background:repeating-linear-gradient(135deg,rgba(255,255,255,.18) 0 4px,transparent 4px 8px)}
+.tick{position:absolute;top:-2px;width:2px;height:14px;border-radius:1px;background:rgba(10,26,63,.55)}
+.axis{position:relative;height:16px;margin:6px 0 0 calc(min(120px,30%) + 10px);font-size:11px;color:var(--faint)}
+.axis span{position:absolute;transform:translateX(-50%);font-variant-numeric:tabular-nums}
+.axis span:first-child{transform:none}.axis span:last-child{transform:translateX(-100%)}
+
+/* ------------------------------------------------------------- gear check */
+.gc{position:fixed;left:0;right:0;bottom:0;z-index:60;display:none;padding:0 10px 10px;pointer-events:none}
+.gc.show{display:block}
+.gc-in{pointer-events:auto;max-width:640px;margin:0 auto;border-radius:20px;background:#fbfcff;color:var(--ink);box-shadow:0 -12px 70px rgba(0,0,0,.5);padding:14px 16px 14px;border-top:6px solid var(--c,#ffb020)}
+.motion .gc.show .gc-in{animation:rise .22s var(--ease)}
+.gc-top{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:#56658f;font-weight:650}
+.gc-top .k{display:inline-flex;gap:6px;align-items:center;color:#9a5a00}
+.gc-who{display:flex;gap:10px;align-items:center;margin-top:8px}
+.gc-who h3{margin:0;font:600 19px/1.25 var(--serif);word-break:break-word}
+.gc .where{margin:6px 0 0 40px;font-size:13px;color:#3b4a76;word-break:break-word}
+.gc .why{margin:8px 0 0 40px;font-size:13px;color:#56658f}
+.gc .ev{margin:10px 0 0 40px;padding:8px 10px;border-radius:10px;background:#eef2fb;font-size:12.5px;color:#33427a}
+.gc .ev p{margin:0 0 4px;font-weight:650;color:#56658f}
+.gc .ev ol{margin:0;padding-left:18px;display:grid;gap:2px;word-break:break-word}
+.gc .note{margin:8px 0 0 40px;font-size:12.5px;color:#7a5200;background:#fff4d6;border-radius:9px;padding:6px 9px}
+.gc .note.taken{color:#0d3b8a;background:#e3ecff}
+.gc-acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:12px}
+.gc .btn{color:var(--ink);background:#fff;border-color:#c9d3ea}
+.gc .btn:hover{background:#eef2fb}
+.gc .btn.red{background:var(--red);border-color:transparent}
+.gc .btn kbd{background:#eef2fb;border-color:#d5ddef}
+.gc .btn.red kbd{background:rgba(10,26,63,.14);border-color:rgba(10,26,63,.22)}
+
+/* ---------------------------------------------------------------- logbook */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}
+@media (min-width:720px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{padding:12px 14px;border-radius:15px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.tile b{display:block;font:650 22px/1.1 var(--sans);font-variant-numeric:tabular-nums}
+.tile span{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.seg{display:inline-flex;padding:3px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.seg button{padding:6px 13px;border-radius:9px;font-weight:600;font-size:13px;color:var(--muted)}
+.seg button[aria-pressed=true]{background:rgba(255,255,255,.13);color:#fff}
+.lrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:12px 14px;border-radius:15px;background:rgba(255,255,255,.04);border:1px solid var(--line);margin-bottom:8px}
+.lrow .q{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.lrow .meta{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
+.lrow .side{display:flex;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600;background:rgba(255,255,255,.08);color:var(--soft)}
+.empty{text-align:center;color:var(--muted);padding:34px 12px}
+.empty b{display:block;color:#fff;font:600 18px/1.3 var(--serif);margin-bottom:4px}
+
+/* ------------------------------------------------------------------- gear */
+.gg{margin-top:14px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid var(--line);overflow:hidden}
+.gg>h3{margin:0;padding:13px 16px;font:600 17px/1.2 var(--serif);border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}
+.gg>h3 .i{color:var(--muted)}
+.fld{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 14px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.fld:last-child{border-bottom:0}
+.fld>label,.fld>.lbl{font-weight:600}
+.fld .d{grid-column:1;color:var(--muted);font-size:12.5px;line-height:1.45}
+.fld .ctl2{grid-column:2;grid-row:1/span 2}
+.fld.stack{grid-template-columns:minmax(0,1fr)}
+.fld.stack .ctl2{grid-column:1;grid-row:auto;margin-top:6px}
+.inp{height:38px;border-radius:10px;border:1px solid var(--line2);background:rgba(4,12,42,.55);color:#fff;padding:0 11px;width:100%;min-width:0}
+select.inp{padding-right:6px}
+.inp:focus{outline:2px solid #9cc0ff;outline-offset:0}
+.sw{position:relative;width:44px;height:26px;border-radius:999px;background:rgba(255,255,255,.16);flex:none}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.motion .sw::after{transition:transform .18s var(--ease)}
+.sw[aria-checked=true]{background:var(--red)}
+.sw[aria-checked=true]::after{transform:translateX(18px)}
+.range{display:flex;gap:10px;align-items:center}
+.range input{accent-color:var(--red);width:140px}
+.range output{font-weight:700;min-width:16px;text-align:right;font-variant-numeric:tabular-nums}
+.found{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.small{font-size:12px;color:var(--muted)}
+.path{font:12px/1.4 var(--mono);color:var(--soft);word-break:break-all}
+.danger{color:#ffb3b3;border-color:rgba(255,107,107,.4)}
+.danger.armed{background:rgba(255,107,107,.2);color:#fff}
+
+/* ---------------------------------------------------------- welcome, toast */
+.welcome{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:rgba(3,9,32,.74);padding:16px}
+.welcome.show{display:grid}
+.wbox{max-width:470px;width:100%;border-radius:24px;background:linear-gradient(180deg,#1a48cf 0%,#0d2a8f 55%,#0a2172 100%);border:1px solid rgba(255,255,255,.18);padding:24px 22px 20px;text-align:center;box-shadow:0 30px 90px rgba(0,0,0,.55)}
+.motion .welcome.show .wbox{animation:rise .35s var(--ease)}
+.wbox .ring{width:150px;height:150px;margin:-6px auto -4px}
+.wbox h2{font:600 28px/1.12 var(--serif);margin:4px 0 10px}
+.wbox p{margin:0 auto 10px;color:#d6e2ff;max-width:380px}
+.wbox .brainline{margin:4px 0 16px}
+.wbox .acts{justify-content:center}
+.toast{position:fixed;left:50%;bottom:22px;z-index:90;transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:10px 16px;border-radius:12px;background:#fbfcff;color:var(--ink);font-weight:600;font-size:13px;box-shadow:0 10px 40px rgba(0,0,0,.4);max-width:calc(100vw - 30px)}
+.motion .toast{transition:transform .2s var(--ease),opacity .2s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+body.asking .toast{bottom:auto;top:110px}
+.offline{position:fixed;left:10px;right:10px;top:64px;z-index:70;display:none;align-items:center;gap:10px;max-width:640px;margin:0 auto;padding:10px 14px;border-radius:12px;background:#3a0f22;border:1px solid rgba(255,107,107,.5);color:#ffd5d5;font-size:13px}
+body.offline-on .offline{display:flex}
+.offline code{font-family:var(--mono);color:#fff}
+
+/* ---------------------------------------------------------------- phases */
+.hero,.loadsec,.recentsec,.memline{display:none}
+body[data-phase=idle] .hero,body[data-phase=idle] .loadsec,body[data-phase=idle] .recentsec,body[data-phase=idle] .memline{display:block}
+body[data-phase=idle] .memline{display:flex}
+.plan{display:none}
+body[data-phase=planning] .plan,body[data-phase=plan] .plan{display:block}
+.run{display:none}
+body[data-phase=flying] .run,body[data-phase=landed] .run{display:block}
+body[data-phase=flying] .divewrap,body[data-phase=landed] .divewrap{display:none}
+body[data-phase=plan] .look,body[data-phase=planning] .look{display:none!important}
+
+@keyframes pulse{50%{opacity:.35}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rot{to{transform:rotate(360deg)}}
+@keyframes ping{from{opacity:.9;transform:scale(.4)}to{opacity:0;transform:scale(2.2)}}
+@keyframes dropin{from{opacity:0;transform:translateY(-22px) scale(.97)}}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+@keyframes shimmer{to{background-position:-200% 0}}
+
+@media (max-width:560px){
+  .top{padding:0 6px 0 10px;gap:4px}
+  .brand span{display:none}
+  .dive .hint .h2{display:none}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stat b{font-size:17px}
+  .gc .where,.gc .why,.gc .ev,.gc .note{margin-left:0}
+  .gc-acts{display:grid;grid-template-columns:1fr 1fr}
+  .gc-acts .btn{padding:0 10px}
+  #gcAllow{grid-column:1/-1;height:46px;font-size:15px}
+  .gc-acts #gcTake[hidden]+#gcAllow{grid-column:2}
+}
+@media (max-width:420px){.stopbtn kbd,.dive .hint{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-view="jump" data-phase="idle">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#1640C4"/><circle cx="32" cy="32" r="14" fill="none" stroke="#8FB0FF" stroke-width="3"/><circle cx="32" cy="18" r="6.6" fill="#FF4B1F"/><circle cx="46" cy="32" r="6.6" fill="#FFC425"/><circle cx="32" cy="46" r="6.6" fill="#FF7CC6"/><circle cx="18" cy="32" r="6.6" fill="#fff"/></symbol>
+  <symbol id="jumper" viewBox="-60 -60 120 120">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M-7 12-19 28-15 42M7 12l12 16-4 14" stroke-width="9"/><path d="M-10-14-22-24-34-26M10-14l12-10 12-2" stroke-width="7.5"/></g>
+    <g fill="#0A1A3F" opacity=".5"><circle cx="-15" cy="43" r="5.2"/><circle cx="15" cy="43" r="5.2"/><circle cx="-34" cy="-26" r="4.4"/><circle cx="34" cy="-26" r="4.4"/></g>
+    <path d="M-11-20C-13-6-10 4-8 15H8C10 4 13-6 11-20 7-25-7-25-11-20Z" fill="currentColor"/>
+    <path d="M1-24.4C6-24.4 10-22.6 11-20 13-6 10 4 8 15H1Z" fill="#000" opacity=".14"/>
+    <circle cy="-30" r="8.6" fill="currentColor"/><circle cy="-30" r="8.6" fill="#0A1A3F" opacity=".34"/>
+    <path d="M-6-33a7 7 0 0 1 8-4.2" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.8" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="cloud" viewBox="0 0 300 140"><g fill="var(--cs,#C7D9FF)"><circle cx="70" cy="92" r="42"/><circle cx="128" cy="64" r="56"/><circle cx="196" cy="78" r="46"/><circle cx="246" cy="100" r="30"/><circle cx="36" cy="108" r="24"/><rect x="20" y="96" width="250" height="34" rx="17"/></g><g fill="var(--cl,#fff)"><circle cx="66" cy="86" r="38"/><circle cx="124" cy="57" r="51"/><circle cx="191" cy="71" r="41"/><circle cx="241" cy="94" r="25"/><circle cx="33" cy="103" r="20"/><rect x="16" y="88" width="240" height="29" rx="14.5"/></g></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/></symbol>
+  <symbol id="i-go" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-plan" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5L8 5.5Z"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V6a1.5 1.5 0 0 1 3 0v5M11 10.5V4.5a1.5 1.5 0 0 1 3 0V11M14 10.5V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-.4a6 6 0 0 1-5-2.7L3 15.2a1.6 1.6 0 0 1 2.6-1.8L8 15.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6.5 2.5 8.5 2.5 8.5h-17S6 15.5 6 9M10.2 20.5a2 2 0 0 0 3.6 0"/></symbol>
+  <symbol id="i-belloff" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6.5 2.5 8.5 2.5 8.5h-17S6 15.5 6 9M10.2 20.5a2 2 0 0 0 3.6 0M3 3l18 18"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m22 9-6 6M16 9l6 6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+  <symbol id="i-window" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M3 9h18"/></symbol>
+  <symbol id="i-again" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5v-15Z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7h6"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-chute" viewBox="0 0 24 24"><path d="M3 11c0-4 4-7 9-7s9 3 9 7c-3-1.3-6-1.3-9 0-3-1.3-6-1.3-9 0Z"/><path d="m3 11 8 8M21 11l-8 8M12 11v8"/><circle cx="12" cy="20" r="1"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v6c0 4.6 3.2 7.9 7.5 9 4.3-1.1 7.5-4.4 7.5-9V6L12 3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 2.5 20h19L12 3.5ZM12 10v4.5M12 17.2v.1"/></symbol>
+  <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-3 3v.5A3 3 0 0 0 4 13a3 3 0 0 0 3 4 3 3 0 0 0 5 1.5V5.5A3 3 0 0 0 9 4ZM15 4a3 3 0 0 1 3 3v.5a3 3 0 0 1 2 5.5 3 3 0 0 1-3 4 3 3 0 0 1-5 1.5"/></symbol>
+  <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M4 3l7 17 2.5-7L21 10.5 4 3Z"/></symbol>
+  <symbol id="i-wait" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/></symbol>
+</svg>
+
+<div class="sky" aria-hidden="true">
+  <svg class="c1" viewBox="0 0 300 140"><use href="#cloud"/></svg>
+  <svg class="c2" viewBox="0 0 300 140"><use href="#cloud"/></svg>
+  <svg class="c3" viewBox="0 0 300 140"><use href="#cloud"/></svg>
+</div>
+
+<header class="top">
+  <div class="brand"><svg aria-hidden="true"><use href="#mark"/></svg><span>Formation</span></div>
+  <div class="status" id="status" data-s="ready" role="status"><span class="dot"></span><span id="statusText">Ready</span><span class="clock" id="clock"></span></div>
+  <span class="sp"></span>
+  <button class="ib" id="soundBtn" aria-pressed="true" title="Sounds"><svg class="i on"><use href="#i-vol"/></svg><svg class="i off"><use href="#i-mute"/></svg><span class="sr">Sounds</span></button>
+  <button class="ib" id="alertBtn" aria-pressed="false" title="Windows notifications when Formation is in the background"><svg class="i on"><use href="#i-bell"/></svg><svg class="i off"><use href="#i-belloff"/></svg><span class="sr">Notifications</span></button>
+  <button class="ib flyonly" id="holdAll" title="Hold every jumper (H)"><svg class="i"><use href="#i-pause"/></svg><span class="sr">Hold all</span></button>
+  <button class="stopbtn flyonly" id="stopAll" title="Stop every jumper (Esc twice, from any app)"><svg class="i"><use href="#i-stop"/></svg>Stop <kbd>Esc Esc</kbd></button>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Formation">
+  <button class="tab" role="tab" id="t-jump" aria-selected="true" data-view="jump"><svg class="i"><use href="#i-chute"/></svg>Jump</button>
+  <button class="tab" role="tab" id="t-log" aria-selected="false" data-view="log"><svg class="i"><use href="#i-book"/></svg>Logbook <span class="n" id="logCount"></span></button>
+  <button class="tab" role="tab" id="t-gear" aria-selected="false" data-view="gear"><svg class="i"><use href="#i-gear"/></svg>Gear</button>
+</nav>
+
+<main>
+<!-- ================================================================ JUMP -->
+<section class="view" id="v-jump" role="tabpanel" aria-labelledby="t-jump">
+  <div class="col">
+    <div class="hero">
+      <svg class="ring" id="heroRing" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+      <h1>What should the formation do?</h1>
+      <span class="brainline" id="brainline"><i></i><span>Brain: <b id="brainName">…</b></span></span>
+    </div>
+
+    <div class="divewrap">
+      <div class="dive">
+        <label class="sr" for="ask">Your request</label>
+        <textarea id="ask" rows="1" placeholder="What should the formation do?" spellcheck="false" autocomplete="off" data-gramm="false"></textarea>
+        <div class="row">
+          <button class="mic" id="mic" title="Hold to talk (or hold Space outside the text box)" aria-pressed="false"><svg class="i"><use href="#i-mic"/></svg><span class="sr">Talk</span></button>
+          <div class="hint"><span><kbd>Enter</kbd> jump</span><span class="h2"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> plan first</span></div>
+          <button class="btn plain small" id="planBtn" title="See the plan before anything moves (Ctrl+Enter)"><svg class="i"><use href="#i-plan"/></svg>Plan first</button>
+          <button class="btn red" id="goBtn" title="Jump (Enter)">Jump <svg class="i"><use href="#i-go"/></svg></button>
+        </div>
+      </div>
+      <div class="look" id="look" hidden>
+        <div class="lkh"><b id="lookN"></b><span>First look, worked out on your PC. The planner decides when you jump.</span></div>
+        <div class="chips" id="lookChips"></div>
+      </div>
+    </div>
+
+    <div class="plan" id="plan" aria-live="polite"></div>
+
+    <div class="memline" id="memline" hidden><svg class="i"><use href="#i-bolt"/></svg><span id="memText"></span></div>
+
+    <div class="loadsec">
+      <div class="sec"><h2>Try a load</h2><span class="more">Click one to put it in the dive bar</span></div>
+      <div class="loads" id="loads"></div>
+    </div>
+
+    <div class="recentsec">
+      <div class="sec"><h2>Last jumps</h2><button class="more link" data-goto="log">Open the logbook</button></div>
+      <div id="recent"></div>
+    </div>
+  </div>
+
+  <div class="run">
+    <div class="col" style="max-width:none">
+      <div class="runhead">
+        <svg class="mk" aria-hidden="true"><use href="#mark"/></svg>
+        <div style="flex:1;min-width:0">
+          <h2 id="reqTitle"></h2>
+          <div class="sub" id="runSub"></div>
+        </div>
+      </div>
+      <div class="coach" id="coach" hidden><svg class="i"><use href="#i-info"/></svg><span id="coachText"></span></div>
+      <section class="landing" id="landing" hidden aria-live="polite">
+        <div class="k" id="ldK"><svg class="i"><use href="#i-check"/></svg><span>Landed</span></div>
+        <h2 id="ldH"></h2>
+        <div class="stats">
+          <div class="stat"><b id="ldFast">–</b><span id="ldFastSub">faster than one at a time</span></div>
+          <div class="stat"><b id="ldTok">–</b><span id="ldTokSub">tokens</span></div>
+          <div class="stat"><b id="ldMem">–</b><span>from muscle memory</span></div>
+        </div>
+        <div class="miss" id="ldMiss" hidden><h3>Could not do</h3><ul id="ldMissList"></ul></div>
+        <p class="reply" id="ldReply"></p>
+        <p class="trust" id="ldTrust" hidden><svg class="i"><use href="#i-shield"/></svg><span>Every jumper worked only in windows it opened itself. None of your own windows were touched.</span></p>
+        <div class="acts">
+          <button class="btn red" id="againBtn"><svg class="i"><use href="#i-again"/></svg>Jump again</button>
+          <button class="btn" id="copyAll"><svg class="i"><use href="#i-copy"/></svg>Copy answers</button>
+          <button class="btn" id="newBtn">New jump</button>
+        </div>
+      </section>
+      <div class="lanes" id="lanes"></div>
+      <div class="card" id="tlCard">
+        <div class="tlh"><h3>Timeline</h3><span>Bars that overlap are jumpers working at the same time</span></div>
+        <div class="tl" id="tl"></div>
+        <div class="axis" id="axis"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================= LOGBOOK -->
+<section class="view" id="v-log" role="tabpanel" aria-labelledby="t-log">
+  <div class="col">
+    <div class="sec" style="margin-top:6px"><h2>Logbook</h2><span class="more">Every jump, and every job Formation can now do without the model</span></div>
+    <div class="tiles">
+      <div class="tile"><b id="tJumps">–</b><span>jumps logged</span></div>
+      <div class="tile"><b id="tRoutines">–</b><span>routines in muscle memory</span></div>
+      <div class="tile"><b id="tReplays">–</b><span>replays</span></div>
+      <div class="tile"><b id="tSaved">–</b><span>tokens saved by replays</span></div>
+    </div>
+    <div class="sec" style="margin-top:18px">
+      <div class="seg" role="group" aria-label="Show"><button id="segJumps" aria-pressed="true">Jumps</button><button id="segMemory" aria-pressed="false">Muscle memory</button></div>
+      <button class="btn small" id="logRefresh"><svg class="i"><use href="#i-again"/></svg>Refresh</button>
+    </div>
+    <div id="logJumps"></div>
+    <div id="logMemory" hidden></div>
+  </div>
+</section>
+
+<!-- ================================================================= GEAR -->
+<section class="view" id="v-gear" role="tabpanel" aria-labelledby="t-gear">
+  <div class="col">
+    <div class="sec" style="margin-top:6px"><h2>Gear</h2><span class="more" id="gearSaved">Changes apply to the next jump and are saved for next time</span></div>
+
+    <div class="gg">
+      <h3><svg class="i"><use href="#i-brain"/></svg>Brain</h3>
+      <div class="fld stack">
+        <label for="gModel">Model the jumpers use</label>
+        <div class="d">Any model works: your Claude Code login, an API key, or a model on this PC.</div>
+        <div class="ctl2" style="display:grid;gap:8px"><select class="inp" id="gModel"></select><input class="inp" id="gModelCustom" placeholder="Or type one: vendor:model, like ollama:qwen3-vl:8b" spellcheck="false"></div>
+      </div>
+      <div class="fld stack">
+        <label for="gPlanner">Model the planner uses</label>
+        <div class="d">The planner splits a request into jobs. A stronger model plans better; jumpers can stay fast and cheap.</div>
+        <div class="ctl2"><select class="inp" id="gPlanner"></select></div>
+      </div>
+      <div class="fld stack"><span class="lbl">Found on this PC</span><div class="ctl2 found" id="gFound"><span class="small">Looking…</span></div></div>
+    </div>
+
+    <div class="gg">
+      <h3><svg class="i"><use href="#i-chute"/></svg>Formation</h3>
+      <div class="fld"><label for="gMax">Most jumpers at once</label><div class="d">Up to 8. Each one takes its own window.</div><div class="ctl2 range"><input type="range" id="gMax" min="1" max="8" step="1"><output id="gMaxOut"></output></div></div>
+      <div class="fld"><span class="lbl" id="lTile">Tile windows beside Formation</span><div class="d">The jumpers' windows line up to the right of this one.</div><button class="sw ctl2" role="switch" aria-labelledby="lTile" data-key="tile"></button></div>
+      <div class="fld"><span class="lbl" id="lOverlay">Cursors and frames on the desktop</span><div class="d">Each jumper's cursor and colored window frame. Takes effect the next time you start Formation.</div><button class="sw ctl2" role="switch" aria-labelledby="lOverlay" data-key="overlay"></button></div>
+      <div class="fld"><span class="lbl" id="lSummon">Summon with Ctrl+Alt+Space</span><div class="d" id="summonState">Brings Formation forward from any app. Takes effect the next time you start Formation.</div><button class="sw ctl2" role="switch" aria-labelledby="lSummon" data-key="summon"></button></div>
+    </div>
+
+    <div class="gg">
+      <h3><svg class="i"><use href="#i-window"/></svg>Browser</h3>
+      <div class="fld stack"><span class="lbl">Where jumpers browse</span><div class="d" id="browserNote">Formation's browser is a separate profile on this PC. Sign in there once to the apps jumpers may use; your own browser is never touched.</div>
+        <div class="ctl2 seg" role="radiogroup" aria-label="Where jumpers browse" id="gBrowser"><button data-v="formation" aria-pressed="false">Formation's browser</button><button data-v="private" aria-pressed="false">Private, no accounts</button><button data-v="own" aria-pressed="false">My own browser</button></div></div>
+      <div class="fld"><span class="lbl">Your apps</span><div class="d">Gmail, Notion, Slack, Linear, GitHub and the rest: sign in once, in Formation's browser.</div><button class="btn small ctl2" id="gSignin" type="button">Sign in to your apps</button></div>
+    </div>
+
+    <div class="gg">
+      <h3><svg class="i"><use href="#i-shield"/></svg>Safety</h3>
+      <div class="fld stack"><span class="lbl">Risky actions</span><div class="d">Sending, deleting, paying, buying, posting, submitting, and leaving the dive plan.</div>
+        <div class="ctl2 seg" role="radiogroup" aria-label="Risky actions" id="gConfirm"><button data-v="ask" aria-pressed="false">Ask me every time</button><button data-v="no" aria-pressed="false">Refuse them</button></div></div>
+      <div class="fld stack"><label for="gOff">Off-limits apps</label><div class="d">Jumpers never open or touch these. Process names, separated by commas: bank.exe, keepass</div><div class="ctl2"><input class="inp" id="gOff" data-key="off_limits" placeholder="bank.exe, keepass" spellcheck="false"></div></div>
+      <div class="fld stack"><label for="gAsk">Always ask in</label><div class="d">Every action in these apps waits for your yes.</div><div class="ctl2"><input class="inp" id="gAsk" data-key="always_ask" placeholder="outlook, sap" spellcheck="false"></div></div>
+      <div class="fld stack"><span class="lbl">Borrowing the keyboard</span><div class="d">A few apps only accept real keys. Formation can borrow them for a moment after you stop typing, then put everything back.</div>
+        <div class="ctl2 seg" role="radiogroup" aria-label="Borrowing the keyboard" id="gFocus"><button data-v="polite" aria-pressed="false">Politely, when needed</button><button data-v="never" aria-pressed="false">Never</button></div></div>
+      <div class="fld"><span class="lbl">Passwords</span><div class="d">Jumpers never type into password fields. They ask you instead. This can't be turned off.</div></div>
+    </div>
+
+    <div class="gg">
+      <h3><svg class="i"><use href="#i-bolt"/></svg>Muscle memory</h3>
+      <div class="fld"><span class="lbl" id="lMem">Remember finished jobs</span><div class="d">A job done once replays without the model next time: faster, and zero tokens.</div><button class="sw ctl2" role="switch" aria-labelledby="lMem" data-key="memory"></button></div>
+      <div class="fld"><span class="lbl">Forget everything</span><div class="d" id="forgetNote">Removes every saved routine. Your run logs stay.</div><button class="btn small danger ctl2" id="forgetAll"><svg class="i"><use href="#i-trash"/></svg>Forget all</button></div>
+    </div>
+
+    <div class="gg">
+      <h3><svg class="i"><use href="#i-bell"/></svg>Sounds and alerts</h3>
+      <div class="fld"><span class="lbl" id="lSound">Sounds</span><div class="d">A breath of air when you jump, two knocks when a jumper needs you, a chime when they land.</div><button class="sw ctl2" role="switch" aria-labelledby="lSound" id="gSound"></button></div>
+      <div class="fld"><span class="lbl" id="lAlert">Windows notifications</span><div class="d">Only when Formation is behind other windows: a jumper needs you, or the formation landed.</div><button class="sw ctl2" role="switch" aria-labelledby="lAlert" id="gAlert"></button></div>
+    </div>
+
+    <div class="gg">
+      <h3><svg class="i"><use href="#i-info"/></svg>About</h3>
+      <div class="fld stack"><span class="lbl">Formation <span id="gVersion"></span></span><div class="d">Settings file</div><div class="ctl2 path" id="gConfig"></div></div>
+      <div class="fld stack"><span class="lbl">Run logs</span><div class="d">Every jump, one event per line, on this PC only.</div><div class="ctl2 path" id="gRuns"></div></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="gc" id="gc" role="alertdialog" aria-modal="false" aria-labelledby="gcTitle" aria-describedby="gcWhy">
+  <div class="gc-in" id="gcIn">
+    <div class="gc-top"><span class="k"><svg class="i" style="width:15px;height:15px"><use href="#i-pause"/></svg>Gear check</span><span id="gcN"></span></div>
+    <div class="gc-who"><span class="av" id="gcAv"></span><h3 id="gcTitle"></h3></div>
+    <p class="where" id="gcWhere"></p>
+    <p class="why" id="gcWhy"></p>
+    <div class="ev" id="gcEv"><p>What it did just before</p><ol id="gcSteps"></ol></div>
+    <p class="note" id="gcNote" hidden></p>
+    <div class="gc-acts">
+      <button class="btn" id="gcDeny">Don't allow <kbd>Esc</kbd></button>
+      <button class="btn" id="gcTake"><svg class="i"><use href="#i-hand"/></svg>Take the controls <kbd>T</kbd></button>
+      <button class="btn red" id="gcAllow">Allow once <kbd>Enter</kbd></button>
+    </div>
+  </div>
+</div>
+
+<div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="wTitle">
+  <div class="wbox">
+    <svg class="ring" id="welcomeRing" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+    <h2 id="wTitle">Your PC, with a crew.</h2>
+    <p>Say what you need. Formation splits it into jobs, and a jumper takes each job into its own window. They all work at once, in the background, while you keep working.</p>
+    <p>You can watch every jumper, hold it, or take the controls. Anything risky waits for your yes.</p>
+    <span class="brainline" id="wBrain"><i></i><span id="wBrainText">Looking for a brain…</span></span>
+    <div class="acts">
+      <button class="btn red" id="wPractice">Take the practice jump <svg class="i"><use href="#i-go"/></svg></button>
+      <button class="btn" id="wSkip">Skip</button>
+    </div>
+    <p class="small" style="margin:12px 0 0">The practice jump opens four practice apps of its own (an inbox, an issue tracker, docs and team chat, all with made-up data) and uses a scripted brain. Nothing of yours is touched.</p>
+  </div>
+</div>
+
+<div class="offline" id="offline" role="alert"><svg class="i"><use href="#i-alert"/></svg><span>Formation isn't answering. If you closed it, start it again with <code>formation ui</code>. Reconnecting…</span></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="sr" id="sr" aria-live="polite"></div>
+
+<script>
+"use strict";
+const TOKEN = "__FORMATION_TOKEN__";
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const icon = (n, c = "i") => `<svg class="${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const fmtN = n => Number(n || 0).toLocaleString("en-US");
+const fmtS = s => s == null || isNaN(s) ? "–" : s < 60 ? s.toFixed(1) + " s" : `${Math.floor(s / 60)} min ${Math.round(s % 60)} s`;
+const COLORS = ["#FF4B1F", "#FFC425", "#FF7CC6", "#FFFFFF", "#6FA8FF", "#5EE6A0", "#B9A4FF", "#FF9A3D"];
+const LETTERS = "ABCDEFGH";
+const MOTION = document.documentElement.classList.contains("motion");
+const DONE_STATES = ["done", "failed", "stopped", "error", "asked"];
+
+function ago(t) {
+  if (!t) return "";
+  const s = Date.now() / 1000 - t;
+  if (s < 60) return "just now";
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+  if (s < 172800) return "yesterday";
+  return new Date(t * 1000).toLocaleDateString(undefined, {day: "numeric", month: "short"});
+}
+async function api(path, body) {
+  return fetch(path, {method: body ? "POST" : "GET", cache: "no-store", headers: {"X-Formation-Token": TOKEN, "Content-Type": "application/json"}, body: body ? JSON.stringify(body) : undefined});
+}
+async function getJSON(path) { const r = await api(path); if (!r.ok) throw new Error(r.status); return r.json(); }
+function toast(text) { const t = $("#toast"); t.textContent = text; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 3200); }
+function announce(text) { const el = $("#sr"); el.textContent = ""; setTimeout(() => { el.textContent = text; }, 30); }
+const APP_NAMES = {powershell: "", pwsh: "", applicationframehost: "", calculatorapp: "Calculator", calculator: "Calculator", winword: "Word", excel: "Excel", msedge: "Edge", chrome: "Chrome", firefox: "Firefox", explorer: "File Explorer", notepad: "Notepad", outlook: "Outlook", olk: "Outlook", powerpnt: "PowerPoint", mspaint: "Paint", "ms-teams": "Teams", systemsettings: "Settings"};
+const WEB_NAMES = [["Gmail", /\bgmail\b/i], ["Google Calendar", /\bgoogle calendar\b/i], ["Google Docs", /\bgoogle docs\b/i], ["Google Sheets", /\bgoogle sheets\b/i], ["Notion", /\bnotion\b/i], ["Slack", /\bslack\b/i], ["Linear", /\blinear\b/i], ["GitHub", /\bgithub\b/i], ["Figma", /\bfigma\b/i], ["HubSpot", /\bhubspot\b/i], ["ChatGPT", /\bchatgpt\b/i], ["Claude", /\bclaude\b/i], ["WhatsApp", /\bwhatsapp\b/i], ["LinkedIn", /\blinkedin\b/i], ["YouTube", /\byoutube\b/i]];
+function appName(process, title) {
+  const k = String(process || "").replace(/\.exe$/i, "").toLowerCase();
+  if (/^(msedge|chrome|firefox|brave)$/.test(k) && title) {
+    const practice = /^(\w+) · Formation practice/i.exec(title);
+    if (practice) return `Practice ${practice[1].toLowerCase()}`;
+    const web = WEB_NAMES.find(([, re]) => re.test(title));
+    if (web) return web[0];
+  }
+  return k in APP_NAMES ? APP_NAMES[k] : k;
+}
+function brainName(spec) {
+  if (!spec) return "…";
+  if (spec === "demo" || spec === "practice brain") return "the practice brain";
+  const i = spec.indexOf(":"), v = i < 0 ? spec : spec.slice(0, i), m = i < 0 ? "" : spec.slice(i + 1);
+  const where = {"claude-cli": "your Claude Code login", anthropic: "Anthropic API", openai: "OpenAI API", gemini: "Gemini API", openrouter: "OpenRouter", ollama: "Ollama, on this PC", lmstudio: "LM Studio, on this PC", vllm: "vLLM", groq: "Groq"}[v] || v;
+  const nice = {haiku: "Claude Haiku", sonnet: "Claude Sonnet", opus: "Claude Opus"}[m] || m || v;
+  return `${nice} · ${where}`;
+}
+
+/* ---------------------------------------------------------- the ring art */
+let ringN = 0;
+function drawRing(svg) {
+  // Four jumpers in a star, seen from below: heads in, hands linked, smoke curling off their feet.
+  const cols = ["#FF4B1F", "#FFC425", "#FF7CC6", "#FFFFFF"];
+  const id = `r${++ringN}`;
+  const grads = cols.map((c, i) => `<linearGradient id="${id}g${i}" gradientUnits="userSpaceOnUse" x1="0" y1="-66" x2="76" y2="-104"><stop offset="0" stop-color="${c}" stop-opacity=".5"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`).join("");
+  const trails = cols.map((c, i) => `<g transform="rotate(${i * 90})"><path class="trail" d="M0 -66 Q 22 -98 76 -104" stroke="url(#${id}g${i})" stroke-width="14"/><path class="trail" d="M0 -66 Q 22 -98 76 -104" stroke="url(#${id}g${i})" stroke-width="5"/></g>`).join("");
+  const men = cols.map((c, i) => `<g class="j j${i + 1}"><g transform="rotate(${i * 90}) translate(0 -40) rotate(180)" style="color:${c}"><use href="#jumper" x="-60" y="-60" width="120" height="120" transform="scale(.56)"/></g></g>`).join("");
+  svg.innerHTML = `<defs>${grads}</defs><g class="spin">${trails}${men}</g>`;
+}
+drawRing($("#heroRing")); drawRing($("#welcomeRing"));
+
+/* -------------------------------------------------------------- state */
+const S = {view: "jump", phase: "idle", run: null, asks: [], replaying: true, state: null, plan: null, planReq: "", lastRequest: "", breakUntil: 0, runs: [], memory: null, gear: null, seg: "jumps"};
+
+function setPhase(p) {
+  S.phase = p;
+  document.body.dataset.phase = p;
+  document.body.classList.toggle("flying", p === "flying");
+}
+function setView(v) {
+  S.view = v;
+  document.body.dataset.view = v;
+  for (const t of $$(".tab")) t.setAttribute("aria-selected", String(t.dataset.view === v));
+  if (v === "log") loadLog();
+  if (v === "gear") loadGear();
+  scrollTo({top: 0});
+}
+$$(".tab").forEach(t => t.addEventListener("click", () => setView(t.dataset.view)));
+document.addEventListener("click", e => { const g = e.target.closest("[data-goto]"); if (g) setView(g.dataset.goto); });
+
+function setStatus(s, text) { const el = $("#status"); el.dataset.s = s; $("#statusText").textContent = text; }
+
+/* -------------------------------------------------------------- sound */
+const Sound = (() => {
+  let ctx = null, on = localStorage.getItem("formation.sound") !== "0";
+  const ac = () => {
+    if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); }
+    if (ctx.state === "suspended") ctx.resume();
+    return ctx;
+  };
+  addEventListener("pointerdown", () => { if (on) ac(); }, {once: true});
+  function tone(c, f, t, dur, gain, type = "sine", f2) {
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function air(c, t, dur, gain) {
+    const n = Math.floor(c.sampleRate * dur), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = buf; f.type = "bandpass"; f.Q.value = 0.9;
+    f.frequency.setValueAtTime(380, t); f.frequency.exponentialRampToValueAtTime(2600, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + dur * 0.45); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f).connect(g).connect(c.destination); src.start(t); src.stop(t + dur);
+  }
+  return {
+    get on() { return on; },
+    set(v) { on = v; localStorage.setItem("formation.sound", v ? "1" : "0"); if (v) ac(); },
+    play(name) {
+      if (!on || S.replaying) return;
+      const c = ac(); if (!c) return;
+      const t = c.currentTime + 0.02;
+      if (name === "jump") air(c, t, 0.75, 0.07);
+      if (name === "knock") { tone(c, 190, t, 0.12, 0.16); tone(c, 165, t + 0.17, 0.13, 0.14); }
+      if (name === "land") { tone(c, 659.25, t, 0.55, 0.05); tone(c, 987.77, t + 0.13, 0.8, 0.045); }
+      if (name === "stop") tone(c, 220, t, 0.4, 0.06, "triangle", 150);
+    },
+  };
+})();
+function syncSoundUI() { $("#soundBtn").setAttribute("aria-pressed", String(Sound.on)); $("#gSound").setAttribute("aria-checked", String(Sound.on)); }
+$("#soundBtn").onclick = () => { Sound.set(!Sound.on); syncSoundUI(); toast(Sound.on ? "Sounds on" : "Sounds off"); };
+$("#gSound").onclick = () => { Sound.set(!Sound.on); syncSoundUI(); };
+syncSoundUI();
+
+/* ------------------------------------------------------------- alerts */
+const Alerts = {
+  get on() { return localStorage.getItem("formation.alerts") === "1" && "Notification" in window && Notification.permission === "granted"; },
+  async toggle() {
+    if (!("Notification" in window)) { toast("This browser can't show notifications."); return; }
+    if (this.on) { localStorage.setItem("formation.alerts", "0"); }
+    else {
+      const p = Notification.permission === "default" ? await Notification.requestPermission() : Notification.permission;
+      if (p !== "granted") { toast("Notifications are blocked for this window."); return; }
+      localStorage.setItem("formation.alerts", "1");
+    }
+    syncAlertUI(); toast(this.on ? "Notifications on" : "Notifications off");
+  },
+  send(title, body) {
+    if (!this.on || S.replaying || document.hasFocus()) return;
+    try { const n = new Notification(title, {body, silent: true, tag: "formation"}); n.onclick = () => { window.focus(); n.close(); }; } catch (e) { /* not allowed here */ }
+  },
+};
+function syncAlertUI() { $("#alertBtn").setAttribute("aria-pressed", String(Alerts.on)); $("#gAlert").setAttribute("aria-checked", String(Alerts.on)); }
+$("#alertBtn").onclick = () => Alerts.toggle();
+$("#gAlert").onclick = () => Alerts.toggle();
+syncAlertUI();
+
+/* ---------------------------------------------------------- dive bar */
+const ask = $("#ask");
+function grow() { ask.style.height = "auto"; ask.style.height = Math.min(240, ask.scrollHeight) + "px"; }
+ask.addEventListener("input", () => { grow(); firstLook(); });
+ask.addEventListener("keydown", e => {
+  if (e.key !== "Enter" || e.shiftKey || e.isComposing) return;
+  e.preventDefault();
+  if (e.ctrlKey || e.metaKey || S.phase === "plan" || S.phase === "planning") planFirst(); else jump();
+});
+$("#goBtn").onclick = () => jump();
+$("#planBtn").onclick = () => planFirst();
+
+// First look: which jumpers the words point to, before any model is asked.
+const APPS = [
+  ["Gmail", /\bgmail\b/i],
+  ["Outlook", /\boutlook\b/i],
+  ["Google Calendar", /\b(google calendar|gcal)\b/i],
+  ["Google Docs", /\bgoogle docs?\b/i],
+  ["Google Sheets", /\bgoogle sheets?\b/i],
+  ["Notion", /\b(in|into|to|on|from|open)\s+notion\b|\bnotion\s+(page|doc|docs|database|wiki|workspace)\b/i],
+  ["Slack", /\b(in|into|to|on|from|open)\s+slack\b|\bslack\s+(channel|message|thread|dm)\b/i],
+  ["Linear", /\b(in|into|to|on|from|open)\s+linear\b|\blinear\s+(issue|ticket|project|cycle|board)s?\b/i],
+  ["GitHub", /\bgithub\b|\bpull requests?\b/i],
+  ["Figma", /\bfigma\b/i],
+  ["HubSpot", /\bhubspot\b/i],
+  ["ChatGPT", /\bchatgpt\b/i],
+  ["Teams", /\bteams\b/i],
+  ["Terminal", /\b(terminal|powershell|command line)\b/i],
+  ["Excel", /\b(excel|spreadsheet|workbook)\b/i],
+  ["Word", /\b(in|into|with|using|open|microsoft|ms)\s+word\b|\bword\s+(doc|docs|document|file)\b/i],
+  ["PowerPoint", /\b(powerpoint|slide deck)\b/i],
+  ["Practice inbox", /\bpractice inbox\b/i],
+  ["Practice issues", /\bpractice issues\b/i],
+  ["Practice docs", /\bpractice docs?\b/i],
+  ["Practice chat", /\bpractice chat\b/i],
+  ["Edge", /https?:\/\/|www\.|\b(website|web ?page|browser|look (it )?up online|search the web)\b|\b[a-z0-9-]+\.(com|org|io|dev|app|net)\b/i],
+  ["File Explorer", /\b(file explorer|folder)\b/i],
+  ["Settings", /\b(windows settings|settings app|bluetooth|wi-?fi settings)\b/i],
+  ["Calculator", /\bcalculator\b/i],
+  ["Notepad", /\bnotepad\b/i],
+];
+function appsIn(text) {
+  return APPS.filter(([, re]) => re.test(text)).map(([name]) => name);
+}
+function splitJobs(text) {
+  const t = text.trim();
+  if (!t) return [];
+  let parts;
+  const numbered = t.split(/(?:^|\s|;)\(?\d{1,2}[).]\s+/);
+  if (numbered.length > 2) parts = numbered;
+  else if (t.split(/\n+/).filter(s => s.trim()).length > 1) parts = t.split(/\n+/);
+  else if (t.split(/;\s*/).filter(s => s.trim()).length > 1) parts = t.split(/;\s*/);
+  else parts = t.split(/,?\s+(?:and\s+)?(?:meanwhile|at the same time|simultaneously|in parallel)[,:]?\s+/i);
+  parts = parts.map(s => s.trim().replace(/^[,;:.\s]+|[,;\s]+$/g, "")).filter(Boolean);
+  if (parts.length > 1 && /:\s*$/.test(t.split(/\(?\d{1,2}[).]\s+/)[0] || "") && !appsIn(parts[0]).length) parts.shift();
+  return parts.slice(0, 8);
+}
+function firstLook() {
+  const jobs = splitJobs(ask.value);
+  const box = $("#look");
+  if (!jobs.length || ask.value.trim().length < 6) { box.hidden = true; return; }
+  const items = jobs.map((job, i) => ({job, apps: appsIn(job), color: COLORS[i % COLORS.length], letter: LETTERS[i]}));
+  $("#lookN").textContent = items.length === 1 ? "1 jumper" : `${items.length} jumpers, in parallel`;
+  $("#lookChips").innerHTML = items.map(it => `<span class="jc" title="${esc(it.job)}"><span class="av xs" style="--c:${it.color}">${it.letter}</span><span class="app">${esc(it.apps.join(" + ") || "Any app")}</span><span class="job">${esc(it.job.replace(/^(in|on|with)\s+\w+[,:]?\s+/i, ""))}</span></span>`).join("");
+  box.hidden = false;
+}
+
+const LOADS = [
+  {title: "Morning triage", text: "At the same time: 1) in Gmail, list today's unread emails with who wrote and what they want; 2) in Linear, list my open issues with their priority; 3) in Google Calendar, list today's meetings with their times; 4) in Slack, list my unread mentions", about: "Four readers, four apps. Reads only, sends nothing.", cols: [0, 1, 2, 3]},
+  {title: "Bug, handled", text: "Sam from Acme says Safari sign-in is broken. At the same time: 1) in Gmail, reply to Sam's latest email that we're on it and a fix ships Friday, and leave it as a draft; 2) in Linear, file 'Login fails on Safari' as High; 3) in Notion, add 'Safari sign-in bug, fix ships Friday' to the Acme Robotics page; 4) in Slack, post in #support that the Safari bug is filed", about: "One request, four apps. The post waits for your yes.", cols: [0, 1, 2, 3]},
+  {title: "Market scan", text: "At the same time: 1) open news.ycombinator.com and give me the top 5 titles; 2) open github.com/trending and list the top 5 repositories with today's stars; 3) open producthunt.com and list today's top 3 launches with their taglines", about: "Three public sites. No sign-in needed.", cols: [0, 1, 2]},
+  {title: "Practice jump", demo: true, about: "An inbox, an issue tracker, docs and chat, with made-up data. No model needed.", cols: [0, 1, 2, 3]},
+];
+$("#loads").innerHTML = LOADS.map((l, i) => `<button class="load" data-i="${i}"><span class="dots">${l.cols.map(c => `<i style="--c:${COLORS[c]}"></i>`).join("")}</span><b>${esc(l.title)}</b><span>${esc(l.about)}</span></button>`).join("");
+$("#loads").onclick = e => {
+  const b = e.target.closest(".load"); if (!b) return;
+  const l = LOADS[+b.dataset.i];
+  if (l.demo) { practice(); return; }
+  ask.value = l.text; grow(); firstLook(); ask.focus(); ask.setSelectionRange(ask.value.length, ask.value.length);
+};
+
+async function jump(text, plan) {
+  text = (text ?? ask.value).trim();
+  if (!text) { ask.focus(); return; }
+  breakOff();
+  Sound.play("jump");
+  let r;
+  try { r = await api("/api/run", plan ? {text, plan} : {text}); } catch (e) { toast("Formation isn't answering."); return; }
+  if (r.status === 409) toast("A formation is already flying. Wait for the landing, or stop it.");
+  else if (!r.ok) toast("Couldn't start: " + (await r.text()));
+  else { S.lastRequest = text; ask.value = ""; grow(); firstLook(); }
+}
+async function practice() {
+  breakOff(); Sound.play("jump");
+  const r = await api("/api/demo", {}).catch(() => null);
+  if (!r) toast("Formation isn't answering.");
+  else if (r.status === 409) toast("A formation is already flying. Wait for the landing, or stop it.");
+}
+function breakOff() {
+  if (!MOTION || S.phase !== "idle") return;
+  const ring = $("#heroRing");
+  ring.classList.add("broken");
+  S.breakUntil = performance.now() + 420;
+  setTimeout(() => ring.classList.remove("broken"), 1400);
+}
+
+/* --------------------------------------------------------- plan first */
+async function planFirst() {
+  const text = ask.value.trim();
+  if (!text) { ask.focus(); return; }
+  S.planReq = text; S.plan = null;
+  setPhase("planning"); setStatus("planning", "Planning");
+  $("#plan").innerHTML = `<div class="phd"><h2>Dive plan</h2><span>The planner is splitting your request into jobs…</span></div>
+    ${[1, 2, 3].map(() => `<div class="prow"><span class="av s" style="--c:rgba(255,255,255,.15)"></span><div style="display:grid;gap:8px"><div class="skel" style="width:40%"></div><div class="skel" style="width:86%"></div></div><span></span></div>`).join("")}
+    <div class="pf"><button class="btn small" id="planCancel">Cancel</button></div>`;
+  $("#planCancel").onclick = cancelPlan;
+  let r;
+  try { r = await api("/api/plan", {text}); } catch (e) { toast("Formation isn't answering."); cancelPlan(); return; }
+  if (S.phase !== "planning" || S.planReq !== text) return;
+  if (r.status === 409) { toast("A formation is already flying."); cancelPlan(); return; }
+  if (!r.ok) { const e = await r.json().catch(() => ({})); toast("The planner couldn't plan this: " + (e.error || r.status)); cancelPlan(); return; }
+  const data = await r.json();
+  S.plan = data.plan;
+  renderPlan(data);
+  setPhase("plan"); setStatus("ready", "Plan ready");
+}
+function cancelPlan() { S.planReq = ""; S.plan = null; setPhase("idle"); setStatus("ready", "Ready"); ask.focus(); }
+function renderPlan(data) {
+  const plan = data.plan, jobs = plan.jumpers || [];
+  const names = Object.fromEntries(jobs.map((j, i) => [j.id, LETTERS[i]]));
+  if (!jobs.length) {
+    $("#plan").innerHTML = `<div class="phd"><h2>Nothing to fly</h2></div><div class="reply">${esc(plan.reply || "The planner found no jobs in this request.")}</div><div class="pf"><button class="btn small" id="planCancel">Back</button></div>`;
+    $("#planCancel").onclick = cancelPlan; return;
+  }
+  const took = data.ms ? `planned in ${fmtS(data.ms / 1000)}` : "no planner call needed";
+  $("#plan").innerHTML = `<div class="phd"><h2>Dive plan</h2><span>${jobs.length} jumper${jobs.length > 1 ? "s" : ""}${jobs.length > 1 ? ", in parallel" : ""} · ${took}${data.tokens ? ` · ${fmtN(data.tokens)} tokens` : ""}</span></div>
+    ${jobs.map((j, i) => `<div class="prow" data-id="${esc(j.id)}">
+      <span class="av" style="--c:${COLORS[i % COLORS.length]}">${LETTERS[i]}</span>
+      <div style="min-width:0"><input class="pt" value="${esc(j.title)}" aria-label="Title of jumper ${LETTERS[i]}"><textarea class="pk" rows="2" aria-label="Job of jumper ${LETTERS[i]}">${esc(j.task)}</textarea>
+        <div class="meta"><span class="bound">${icon("window")}${esc(j.launch ? "Opens " + j.launch : j.window ? "Works in an open window" : "Picks its own app")}</span>${(j.after || []).length ? `<span class="bound">${icon("clock")}waits for ${esc(j.after.map(x => names[x] || x).join(", "))}</span>` : ""}</div></div>
+      <button class="ib" data-remove title="Remove this jumper">${icon("x")}<span class="sr">Remove</span></button></div>`).join("")}
+    <div class="pnote">${icon("shield")}<span>Each jumper may only use the app its plan gives it. If it wants another one, it asks you first.</span></div>
+    <div class="pf"><button class="btn small" id="planCancel">Cancel</button><button class="btn red" id="planGo">Jump <kbd>Enter</kbd></button></div>`;
+  $("#planCancel").onclick = cancelPlan;
+  $("#planGo").onclick = flyPlan;
+  $$("#plan [data-remove]").forEach(b => b.onclick = () => {
+    const row = b.closest(".prow");
+    if ($$("#plan .prow").length === 1) { cancelPlan(); return; }
+    row.remove();
+  });
+  $$("#plan .pt, #plan .pk").forEach(el => el.addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.shiftKey && (el.classList.contains("pt") || e.ctrlKey)) { e.preventDefault(); flyPlan(); }
+  }));
+  $("#planGo").focus();
+}
+function flyPlan() {
+  if (!S.plan) return;
+  const byId = Object.fromEntries(S.plan.jumpers.map(j => [j.id, j]));
+  const jumpers = $$("#plan .prow[data-id]").map(row => ({...byId[row.dataset.id], title: $(".pt", row).value.trim() || byId[row.dataset.id].title, task: $(".pk", row).value.trim() || byId[row.dataset.id].task}));
+  const ids = new Set(jumpers.map(j => j.id));
+  jumpers.forEach(j => { j.after = (j.after || []).filter(a => ids.has(a)); });
+  const req = S.planReq;
+  S.planReq = ""; S.reviewed = true;
+  jump(req, {...S.plan, jumpers});
+}
+
+/* --------------------------------------------------------------- voice */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, listening = false, heard = "";
+function listen(on) {
+  if (!SR) { toast("Voice needs Edge or Chrome."); return; }
+  if (on && !listening) {
+    rec = new SR(); rec.lang = navigator.language || "en-US"; rec.interimResults = true; rec.continuous = false;
+    heard = ""; const base = ask.value ? ask.value.trimEnd() + " " : "";
+    rec.onresult = e => { let t = ""; for (const r of e.results) t += r[0].transcript; heard = t; ask.value = base + t; grow(); firstLook(); };
+    rec.onend = () => { listening = false; $("#mic").classList.remove("on"); $("#mic").setAttribute("aria-pressed", "false"); ask.placeholder = "What should the formation do?"; if (heard.trim() && S.phase === "idle") jump(); };
+    rec.onerror = e => { if (e.error !== "aborted" && e.error !== "no-speech") toast("Voice: " + e.error); };
+    try { rec.start(); listening = true; $("#mic").classList.add("on"); $("#mic").setAttribute("aria-pressed", "true"); ask.placeholder = "Listening… let go to jump"; } catch (e) { /* already listening */ }
+  } else if (!on && listening && rec) rec.stop();
+}
+$("#mic").addEventListener("pointerdown", e => { e.preventDefault(); listen(true); });
+$("#mic").addEventListener("pointerup", () => listen(false));
+$("#mic").addEventListener("pointerleave", () => { if (listening) listen(false); });
+$("#mic").addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); listen(!listening); } });
+const typing = () => { const a = document.activeElement; return a && (a.tagName === "TEXTAREA" || a.tagName === "INPUT" || a.tagName === "SELECT" || a.isContentEditable); };
+
+/* --------------------------------------------------------------- runs */
+const STATE_TEXT = {start: "Starting", think: "Thinking", act: "Working", wait: "Waiting", ask: "Needs you", done: "Landed", failed: "Couldn't finish", asked: "Asked you", stopped: "Stopped", error: "Error", memory: "Muscle memory", held: "On hold", taken: "You have it"};
+const STATE_ICON = {done: "check", failed: "x", stopped: "stop", error: "alert", ask: "pause", wait: "clock", memory: "bolt", asked: "info", held: "pause", taken: "hand", think: "wait"};
+
+function resetRun() {
+  for (const a of S.run?.agents.values() || []) a.dead = true;
+  S.run = null; S.asks = []; showAsk();
+  $("#lanes").innerHTML = ""; $("#lanes").dataset.n = "0"; $("#tl").innerHTML = ""; $("#axis").innerHTML = "";
+  $("#landing").hidden = true; $("#coach").hidden = true;
+}
+function nowT() { return Date.now() / 1000 - (S.run?.offset || 0); }
+
+function startRun(ev) {
+  resetRun();
+  S.run = {t0: ev.t, offset: 0, request: ev.request, model: ev.model, agents: new Map(), order: [], end: null, state: "planning", letters: {}, plan: null, practice: ev.model === "practice brain", reviewed: !S.replaying && !!S.reviewed};
+  S.reviewed = false;
+  S.lastRequest = ev.request || S.lastRequest;
+  $("#reqTitle").textContent = S.run.practice ? "Practice jump: a customer's bug, handled in four apps at once" : ev.request;
+  $("#runSub").innerHTML = `<span>Planning with ${esc(brainName(ev.planner || ev.model))}…</span>`;
+  if (S.run.practice) coach("Practice jump: four jumpers in four practice apps, with a scripted brain. The reply and the chat post wait for your yes. Try Hold on a jumper, or open its Agent's view.");
+  const wait = S.replaying ? 0 : Math.max(0, S.breakUntil - performance.now());
+  setTimeout(() => { if (S.run && S.run.t0 === ev.t && S.run.end == null) { setPhase("flying"); if (S.view !== "jump" && !S.replaying) setView("jump"); } }, wait);
+  setStatus("planning", "Planning");
+}
+function coach(text) { $("#coachText").textContent = text; $("#coach").hidden = !text; }
+
+function agentFor(id, data = {}) {
+  const run = S.run;
+  let a = run.agents.get(id);
+  if (!a) {
+    const i = run.order.length;
+    a = {id, letter: run.letters[id] || LETTERS[i % 8], title: data.title || id, color: data.color || COLORS[i % 8], state: "wait", start: null, end: null, ticks: [], windows: [], window: null, rect: null, pt: null, ptWin: null, tok: 0, held: false, taken: false};
+    run.agents.set(id, a); run.order.push(id);
+    const el = document.createElement("article");
+    el.className = "lane" + (S.replaying ? "" : " enter");
+    el.style.setProperty("--d", `${i * 90}ms`);
+    el.tabIndex = 0;
+    el.innerHTML = `<header class="lh"><span class="av"></span><div class="who"><b class="t"></b><span class="app">Waiting for a window</span></div><span class="st"></span></header>
+      <div class="screen"><div class="ph"><span class="spinner"></span><span class="phx">Getting ready…</span></div>
+        <div class="shot"><img alt=""><div class="cur"><svg viewBox="0 0 24 24"><path d="M4 3l7 17 2.5-7L21 10.5 4 3Z" fill="currentColor" stroke="#0A1A3F" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="ping"></span></div></div>
+        <pre class="aview"></pre>
+        <div class="cover"><div><p class="ct"></p><p class="cs"></p><button class="btn small" data-act="resume"></button></div></div></div>
+      <div class="now">${icon("spark")}<span>Getting ready</span></div>
+      <ol class="steps"></ol>
+      <div class="answer" hidden><p></p><div class="aa"><button class="btn small" data-act="copy">${icon("copy")}Copy</button><button class="btn small" data-act="show">${icon("window")}Show window</button></div></div>
+      <footer class="lf"><span class="fs">step 0</span><span class="ft">0 tokens</span><span class="fm">0.0 s</span>
+        <span class="ctl"><button class="ib" data-act="view" aria-pressed="false" title="Agent's view: the text the model reads">${icon("eye")}<span class="sr">Agent's view</span></button>
+        <button class="ib" data-act="hold" title="Hold (H)">${icon("pause")}<span class="sr">Hold</span></button>
+        <button class="ib" data-act="take" title="Take the controls (T)">${icon("hand")}<span class="sr">Take the controls</span></button>
+        <button class="ib" data-act="pull" title="Stop this one (X)">${icon("x")}<span class="sr">Stop this one</span></button></span></footer>`;
+    $("#lanes").appendChild(el);
+    $("#lanes").dataset.n = String(run.order.length);
+    a.el = el;
+    el.addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (b) laneAct(a, b.dataset.act); });
+    el.addEventListener("keydown", e => {
+      if (e.target !== el || e.ctrlKey || e.altKey || e.metaKey) return;
+      const k = e.key.toLowerCase();
+      if (k === "h") { e.preventDefault(); laneAct(a, a.held ? "resume" : "hold"); }
+      if (k === "t") { e.preventDefault(); laneAct(a, a.taken ? "resume" : "take"); }
+      if (k === "x") { e.preventDefault(); laneAct(a, "pull"); }
+    });
+    const row = document.createElement("div");
+    row.className = "row"; row.innerHTML = `<div class="nm"><span class="av xs"></span><span></span></div><div class="track"><div class="bar waiting"></div></div>`;
+    $("#tl").appendChild(row); a.row = row;
+    new ResizeObserver(() => fit(a)).observe($(".screen", el));
+  }
+  if (data.title && !["jumper.window"].includes(data.kind)) a.title = data.title;
+  if (data.color) a.color = data.color;
+  if (run.letters[id]) a.letter = run.letters[id];
+  for (const node of [a.el, a.row]) node.style.setProperty("--c", a.color);
+  $(".lh .av", a.el).textContent = a.letter; $(".nm .av", a.row).textContent = a.letter;
+  $(".t", a.el).textContent = a.title; $(".nm span:last-child", a.row).textContent = a.title;
+  a.el.setAttribute("aria-label", `Jumper ${a.letter}: ${a.title}`);
+  return a;
+}
+function setState(a, s, label) {
+  a.state = s;
+  const shown = a.taken ? "taken" : a.held && !DONE_STATES.includes(s) ? "held" : s;
+  const st = $(".st", a.el);
+  st.dataset.s = shown;
+  st.innerHTML = (STATE_ICON[shown] ? icon(STATE_ICON[shown]) : "") + `<span>${esc(shown === s && label ? label : STATE_TEXT[shown] || shown)}</span>`;
+  a.el.classList.toggle("finished", DONE_STATES.includes(s));
+  a.el.classList.toggle("fail", ["failed", "stopped", "error"].includes(s));
+  a.el.classList.toggle("askd", s === "asked");
+  refreshStatus();
+}
+function setNow(a, text, ic = "spark") { $(".now", a.el).innerHTML = icon(ic) + `<span>${esc(text)}</span>`; }
+function addStep(a, kind, text, ms) {
+  const li = document.createElement("li");
+  li.className = kind;
+  const k = {ok: "✓", bad: "✗", thought: "·", say: "›", act: "•"}[kind] || "•";
+  li.innerHTML = `<span class="k">${k}</span><span class="tx" title="${esc(text)}">${esc(text)}</span>` + (ms != null ? `<span class="ms">${ms} ms</span>` : "");
+  const list = $(".steps", a.el); list.prepend(li);
+  while (list.children.length > 5) list.lastChild.remove();
+  return li;
+}
+function setHold(a, held, taken) {
+  a.held = held; a.taken = taken;
+  a.el.classList.toggle("held", held && !taken);
+  a.el.classList.toggle("taken", taken);
+  const cover = $(".cover", a.el);
+  if (taken) {
+    $(".ct", cover).textContent = "You have the controls";
+    $(".cs", cover).textContent = `${a.letter} waits while you work in its window. When you give it back, it looks again and carries on from what it sees.`;
+    $("[data-act=resume]", cover).textContent = "Give it back";
+  } else if (held) {
+    $(".ct", cover).textContent = "On hold";
+    $(".cs", cover).textContent = `${a.letter} is waiting. It finishes the step in hand first, and looks at its window again when it resumes.`;
+    $("[data-act=resume]", cover).textContent = "Resume";
+  }
+  $("[data-act=hold]", a.el).innerHTML = icon(held ? "play" : "pause") + `<span class="sr">${held ? "Resume" : "Hold"}</span>`;
+  $("[data-act=hold]", a.el).title = held ? "Resume (H)" : "Hold (H)";
+  setState(a, a.state);
+}
+async function laneAct(a, act) {
+  if (act === "view") return toggleView(a);
+  if (act === "copy") { await navigator.clipboard?.writeText($(".answer p", a.el).textContent).catch(() => {}); toast("Answer copied"); return; }
+  if (act === "show") { const w = a.windows[a.windows.length - 1]; if (!w) return; const r = await api("/api/show", {window: w}); toast(r.ok ? "Brought its window to the front" : "That window is gone"); return; }
+  if (DONE_STATES.includes(a.state)) return;
+  if (act === "hold") await api("/api/hold", {jumper: a.id, on: true});
+  if (act === "resume") await api(a.taken ? "/api/takeover" : "/api/hold", {jumper: a.id, on: false});
+  if (act === "take") { const r = await api("/api/takeover", {jumper: a.id, on: true}); const d = await r.json().catch(() => ({})); if (!d.shown) toast(`${a.letter} is on hold. Its window couldn't be brought forward: click it on the taskbar.`); }
+  if (act === "pull") await api("/api/pull", {jumper: a.id});
+}
+
+function refreshStatus() {
+  const run = S.run;
+  if (!run || run.end != null) return;
+  const list = [...run.agents.values()];
+  const flying = list.filter(a => !DONE_STATES.includes(a.state));
+  if (S.asks.length || list.some(a => a.state === "ask")) setStatus("ask", "Needs you");
+  else if (run.state === "planning") setStatus("planning", "Planning");
+  else if (flying.length && flying.every(a => a.held)) setStatus("held", "On hold");
+  else setStatus("flying", `Flying · ${flying.length} of ${list.length}`);
+  const allHeld = flying.length && flying.every(a => a.held);
+  $("#holdAll").innerHTML = icon(allHeld ? "play" : "pause") + `<span class="sr">${allHeld ? "Resume all" : "Hold all"}</span>`;
+  $("#holdAll").title = allHeld ? "Resume every jumper (H)" : "Hold every jumper (H)";
+}
+async function holdAll() {
+  if (!S.run || S.run.end != null) return;
+  const flying = [...S.run.agents.values()].filter(a => !DONE_STATES.includes(a.state));
+  const resume = flying.length && flying.every(a => a.held);
+  await api("/api/hold", {jumper: "*", on: !resume});
+}
+$("#holdAll").onclick = holdAll;
+$("#stopAll").onclick = () => api("/api/stop", {}).then(() => toast("Stopping every jumper…"));
+
+/* thumbnails */
+function fit(a) {
+  const scr = $(".screen", a.el), shot = $(".shot", a.el);
+  if (!a.rect) return;
+  const W = scr.clientWidth - 14, H = scr.clientHeight - 14;
+  const rw = a.rect[2] - a.rect[0], rh = a.rect[3] - a.rect[1];
+  if (rw <= 0 || rh <= 0 || W <= 0 || H <= 0) return;
+  const k = Math.min(W / rw, H / rh);
+  shot.style.width = Math.round(rw * k) + "px"; shot.style.height = Math.round(rh * k) + "px";
+  place(a);
+}
+function place(a) {
+  const cur = $(".cur", a.el);
+  if (!a.rect || !a.pt) { cur.classList.remove("on"); return; }
+  const [l, t, r, b] = a.ptWin || a.rect;
+  const x = (a.pt[0] - l) / (r - l), y = (a.pt[1] - t) / (b - t);
+  if (x < 0 || x > 1 || y < 0 || y > 1 || a.taken) { cur.classList.remove("on"); return; }
+  cur.style.left = (x * 100) + "%"; cur.style.top = (y * 100) + "%"; cur.classList.add("on");
+}
+async function frames(a) {
+  if (a.polling) return;
+  a.polling = true;
+  let after = 0;
+  while (!a.dead && a.window) {
+    const t = performance.now();
+    try {
+      const r = await fetch(`/api/frame?w=${a.window}`, {headers: {"X-Formation-Token": TOKEN}, cache: "no-store"});
+      if (r.ok) {
+        const rect = (r.headers.get("X-Window-Rect") || "").split(",").map(Number);
+        const fresh = rect.length === 4 && rect[2] > rect[0] && (!a.rect || rect.some((v, i) => v !== a.rect[i]));
+        if (rect.length === 4 && rect[2] > rect[0]) a.rect = rect;
+        const url = URL.createObjectURL(await r.blob());
+        const img = $(".shot img", a.el), old = img.dataset.url;
+        img.onload = () => { if (old) URL.revokeObjectURL(old); };
+        img.src = url; img.dataset.url = url;
+        $(".screen", a.el).classList.add("has");
+        if (fresh) fit(a);
+      } else if (r.status === 410 || r.status === 404) break;
+    } catch (e) { /* busy, or gone */ }
+    if (DONE_STATES.includes(a.state) && ++after > 2) break;
+    await sleep(Math.max(80, (document.hidden ? 2000 : 420) - (performance.now() - t)));
+  }
+  a.polling = false;
+}
+async function toggleView(a) {
+  const scr = $(".screen", a.el), btn = $("[data-act=view]", a.el);
+  const on = !scr.classList.contains("textview");
+  scr.classList.toggle("textview", on); btn.setAttribute("aria-pressed", String(on));
+  if (!on) return;
+  $(".aview", a.el).textContent = "Reading the window…";
+  if (!a.window) { $(".aview", a.el).textContent = "No window yet."; return; }
+  const r = await api(`/api/view?w=${a.window}`);
+  $(".aview", a.el).textContent = r.ok ? await r.text() : "This window is gone.";
+}
+
+/* timeline */
+function drawTimeline() {
+  const run = S.run;
+  if (!run) return;
+  const end = run.end ?? nowT();
+  const total = Math.max(1, end - run.t0);
+  for (const a of run.agents.values()) {
+    const bar = $(".bar", a.row), track = $(".track", a.row);
+    if (a.start == null) { bar.className = "bar waiting"; bar.style.left = "0%"; bar.style.width = "100%"; continue; }
+    bar.className = "bar";
+    const s = (a.start - run.t0) / total, e = ((a.end ?? end) - run.t0) / total;
+    bar.style.left = (s * 100) + "%"; bar.style.width = Math.max(0.6, (e - s) * 100) + "%";
+    while (track.querySelectorAll(".tick").length < a.ticks.length) { const d = document.createElement("i"); d.className = "tick"; track.appendChild(d); }
+    track.querySelectorAll(".tick").forEach((d, i) => { d.style.left = ((a.ticks[i] - run.t0) / total * 100) + "%"; });
+    $(".fm", a.el).textContent = fmtS((a.end ?? end) - a.start);
+  }
+  const n = 4;
+  $("#axis").innerHTML = Array.from({length: n + 1}, (_, i) => `<span style="left:${i / n * 100}%">${(total * i / n).toFixed(total < 10 ? 1 : 0)} s</span>`).join("");
+  if (run.end == null) $("#clock").textContent = fmtS(end - run.t0);
+}
+setInterval(drawTimeline, 150);
+
+/* --------------------------------------------------------- gear checks */
+function showAsk() {
+  const q = S.asks[0];
+  const gc = $("#gc");
+  gc.classList.toggle("show", !!q);
+  document.body.classList.toggle("asking", !!q);
+  if (!q) return;
+  const a = S.run?.agents.get(q.jumper);
+  const letter = a?.letter || "?";
+  $("#gcIn").style.setProperty("--c", a?.color || q.color || "#ffb020");
+  $("#gcAv").textContent = letter; $("#gcAv").style.setProperty("--c", a?.color || q.color || "#fff");
+  const doing = (q.doing || q.action || "").replace(/ → /g, " in ");
+  $("#gcTitle").textContent = `${letter} wants to ${doing}`;
+  const app = appName(q.app, q.window_title);
+  $("#gcWhere").textContent = [a?.title || q.title, app && `in ${app}`, q.window_title && `“${q.window_title}”`].filter(Boolean).join(" · ");
+  $("#gcWhy").textContent = q.reason ? `Why it's asking: ${q.reason}.` : "";
+  const steps = q.steps || [];
+  $("#gcEv").hidden = !steps.length;
+  $("#gcSteps").innerHTML = steps.map(s => `<li>${esc(s)}</li>`).join("");
+  $("#gcN").textContent = S.asks.length > 1 ? `1 of ${S.asks.length}` : "";
+  const note = $("#gcNote");
+  if (a?.taken) { note.className = "note taken"; note.textContent = "You have the controls. Fix what you need in its window, then allow or refuse here; it carries on from what it sees."; note.hidden = false; }
+  else if (S.run?.practice) { note.className = "note"; note.textContent = "Practice: this is one of Formation's practice apps, with made-up people. It's safe to allow."; note.hidden = false; }
+  else note.hidden = true;
+  $("#gcTake").hidden = !!a?.taken;
+}
+async function answer(allow) {
+  const q = S.asks.shift(); showAsk(); refreshStatus();
+  if (!q) return;
+  await api("/api/confirm", {cid: q.cid, allow});
+  const a = S.run?.agents.get(q.jumper);
+  if (a?.taken) await api("/api/takeover", {jumper: a.id, on: false});  // answering means you're done in its window
+}
+$("#gcAllow").onclick = () => answer(true);
+$("#gcDeny").onclick = () => answer(false);
+$("#gcTake").onclick = async () => {
+  const q = S.asks[0]; if (!q) return;
+  const a = S.run?.agents.get(q.jumper); if (!a) return;
+  const r = await api("/api/takeover", {jumper: a.id, on: true});
+  const d = await r.json().catch(() => ({}));
+  if (!d.shown) toast("Its window couldn't be brought forward: click it on the taskbar.");
+};
+
+/* ------------------------------------------------------------- events */
+function on(ev) {
+  const k = ev.kind;
+  if (k === "app.synced") { S.replaying = false; if (!S.run && S.phase !== "plan" && S.phase !== "planning") setPhase("idle"); return; }
+  if (k === "app.summon") { summoned(); return; }
+  if (k === "formation.start") { startRun(ev); return; }
+  if (!S.run) return;
+  const run = S.run, id = ev.jumper;
+  switch (k) {
+    case "plan.memory": run.memo = true; break;
+    case "plan.fast": break;
+    case "plan.done": {
+      run.state = "flying";
+      const jobs = ev.jumpers || [];
+      run.plan = jobs;
+      jobs.forEach((j, i) => { run.letters[j.id] = LETTERS[i % 8]; });
+      const names = Object.fromEntries(jobs.map((j, i) => [j.id, LETTERS[i % 8]]));
+      const took = run.memo ? `<span class="tag memo">${icon("bolt")}plan from muscle memory</span>` : `<span>${run.reviewed ? "the plan you reviewed" : ev.ms ? `planned in ${fmtS(ev.ms / 1000)}` : "no planner call needed"}</span>`;
+      $("#runSub").innerHTML = jobs.length
+        ? `<span>${jobs.length} jumper${jobs.length > 1 ? "s" : ""}${jobs.length > 1 ? ", in parallel" : ""}</span>${took}<span>${esc(brainName(run.model))}</span>`
+        : `<span>${esc(ev.reply || "Nothing to do.")}</span>`;
+      jobs.forEach((j, i) => { const a = agentFor(j.id, {title: j.title, color: COLORS[i % 8]}); a.after = (j.after || []).map(x => names[x] || x); setState(a, "wait", a.after.length ? `Waits for ${a.after.join(", ")}` : "Starting"); });
+      announce(`${jobs.length} jumpers break off.`);
+      refreshStatus();
+      break;
+    }
+    case "jumper.wait": { const a = agentFor(id, ev); setState(a, "wait", "Waiting"); setNow(a, "Waits for " + (ev.after || []).map(x => run.letters[x] || x).join(", "), "clock"); $(".phx", a.el).textContent = "Waiting for the jobs it needs…"; break; }
+    case "jumper.start": { const a = agentFor(id, ev); a.start = ev.t; setState(a, "start"); setNow(a, ev.launch ? `Opening ${ev.launch}` : "Getting ready"); break; }
+    case "jumper.launch": { const a = agentFor(id); setState(a, "act", "Opening"); setNow(a, `Opening ${ev.app}`, "window"); $(".phx", a.el).textContent = `Opening ${ev.app}…`; break; }
+    case "jumper.window": {
+      const a = agentFor(id);
+      if (!a.windows.includes(ev.window)) a.windows.push(ev.window);
+      a.window = a.window || ev.window;
+      $(".app", a.el).textContent = ev.title || ev.process || "";
+      if (ev.rect) a.rect = a.rect || ev.rect;
+      frames(a); break;
+    }
+    case "jumper.observe": { const a = agentFor(id); $(".fs", a.el).textContent = `step ${ev.step} · read ${ev.elements} elements in ${Math.round(ev.ms)} ms`; break; }
+    case "jumper.think": { const a = agentFor(id); if (!DONE_STATES.includes(a.state)) { setState(a, "think"); setNow(a, "Thinking about the next move", "brain"); } break; }
+    case "jumper.thought": {
+      const a = agentFor(id); a.tok += (ev.tokens_in || 0) + (ev.tokens_out || 0);
+      $(".ft", a.el).textContent = `${fmtN(a.tok)} tokens`;
+      const th = (ev.thoughts || [])[0];
+      if (th) { addStep(a, "thought", th); setNow(a, th, "brain"); }
+      break;
+    }
+    case "jumper.action": {
+      const a = agentFor(id);
+      setState(a, "act", (ev.verb || "").replace(/^./, c => c.toUpperCase()).replace("_at", ""));
+      setNow(a, ev.human || ev.command, "cursor");
+      a.pending = addStep(a, "act", ev.human || ev.command);
+      a.ticks.push(ev.t);
+      if (ev.window && ev.window !== a.window) { a.window = ev.window; if (!a.windows.includes(ev.window)) a.windows.push(ev.window); frames(a); }
+      if (ev.point) a.pt = ev.point; else if (ev.rect) a.pt = [(ev.rect[0] + ev.rect[2]) / 2, (ev.rect[1] + ev.rect[3]) / 2];
+      a.ptWin = ev.win_rect || null;
+      place(a);
+      const cur = $(".cur", a.el); cur.classList.remove("hit"); void cur.offsetWidth; setTimeout(() => cur.classList.add("hit"), 320);
+      break;
+    }
+    case "jumper.acted": {
+      const a = agentFor(id), li = a.pending; a.pending = null;
+      if (li) { li.className = ev.ok ? "ok" : "bad"; $(".k", li).textContent = ev.ok ? "✓" : "✗"; if (ev.ms != null) li.insertAdjacentHTML("beforeend", `<span class="ms">${Math.round(ev.ms)} ms</span>`); if (!ev.ok && ev.detail) $(".tx", li).title = ev.detail; }
+      break;
+    }
+    case "jumper.say": { const a = agentFor(id); if (!ev.final && ev.text) addStep(a, "say", ev.text); break; }
+    case "jumper.memory": {
+      const a = agentFor(id);
+      if (ev.phase === "start" || ev.phase === "check") { setState(a, "memory"); setNow(a, `Replaying ${ev.steps} remembered steps`, "bolt"); }
+      if (ev.phase === "hit") addStep(a, "ok", `Replayed from muscle memory: 0 tokens, ${ev.ms} ms`);
+      if (ev.phase === "miss") addStep(a, "bad", "Memory didn't fit this time: thinking instead");
+      break;
+    }
+    case "jumper.hold": {
+      const a = agentFor(id);
+      setHold(a, !!ev.on, !!ev.takeover);
+      if (S.asks.some(q => q.jumper === id)) showAsk();
+      if (ev.on) { setNow(a, ev.takeover ? "You have the controls" : "On hold", ev.takeover ? "hand" : "pause"); announce(`${a.letter} ${ev.takeover ? "is yours: you have the controls" : "is on hold"}.`); }
+      else { setNow(a, "Back at it: looking at its window again", "play"); announce(`${a.letter} resumed.`); }
+      break;
+    }
+    case "jumper.pulled": { const a = agentFor(id); setNow(a, "Stopping…", "stop"); break; }
+    case "confirm.request": {
+      if (ev.auto) break;
+      const a = agentFor(id); setState(a, "ask"); setNow(a, `Waiting for your OK: ${ev.doing || ev.action}`, "pause");
+      S.asks.push(ev); showAsk(); refreshStatus();
+      run.asked = run.asked || {}; run.asked[ev.cid] = ev.t;
+      Sound.play("knock");
+      Alerts.send(`${a.letter} needs your OK`, `${a.title}: ${ev.doing || ev.action}`);
+      announce(`Gear check. ${a.letter} wants to ${ev.doing || ev.action}.`);
+      break;
+    }
+    case "confirm.response": {
+      if (ev.auto) break;
+      const i = S.asks.findIndex(q => q.cid === ev.cid); if (i >= 0) { S.asks.splice(i, 1); showAsk(); }
+      if (run.asked?.[ev.cid]) { run.waited = (run.waited || 0) + (ev.t - run.asked[ev.cid]); delete run.asked[ev.cid]; }
+      const a = agentFor(id); setState(a, "act", ev.allow ? "Approved" : "Declined"); addStep(a, ev.allow ? "ok" : "bad", ev.allow ? "You allowed it" : "You didn't allow it");
+      break;
+    }
+    case "jumper.done": {
+      const a = agentFor(id); a.end = ev.t; a.held = false; a.taken = false;
+      a.el.classList.remove("held", "taken");
+      const s = ev.status === "done" ? "done" : (ev.status || "failed");
+      setState(a, s, ev.status === "done" ? (ev.from_memory ? "Landed · memory" : "Landed") : null);
+      setNow(a, ev.status === "done" ? `Landed in ${fmtS(ev.ms / 1000)} · ${ev.actions} action${ev.actions === 1 ? "" : "s"}` : (ev.answer || s), ev.status === "done" ? "check" : "x");
+      const box = $(".answer", a.el);
+      $("p", box).textContent = ev.answer || "";
+      box.hidden = !ev.answer;
+      $("[data-act=show]", box).hidden = !a.windows.length;
+      $(".ft", a.el).textContent = ev.from_memory ? "0 tokens · memory" : `${fmtN((ev.tokens_in || 0) + (ev.tokens_out || 0))} tokens`;
+      a.result = ev;
+      if (!S.replaying) announce(`${a.letter} ${ev.status === "done" ? "landed" : STATE_TEXT[s]}. ${ev.answer || ""}`);
+      const i = S.asks.findIndex(q => q.jumper === id); if (i >= 0) { S.asks.splice(i, 1); showAsk(); }
+      break;
+    }
+    case "formation.stopping": setStatus("stopped", "Stopping…"); break;
+    case "formation.error": {
+      run.end = ev.t; setPhase("landed"); setStatus("failed", "Error");
+      showLanding({error: ev.message});
+      break;
+    }
+    case "formation.done": finish(ev); break;
+  }
+}
+
+function finish(ev) {
+  const run = S.run;
+  run.end = ev.t; drawTimeline();
+  S.asks = []; showAsk();
+  const results = ev.results || [];
+  const ok = results.filter(r => r.status === "done").length;
+  setPhase("landed");
+  setStatus(ok === results.length && results.length ? "ready" : "failed", !results.length ? "Nothing to fly" : ok === results.length ? "Landed" : `${ok} of ${results.length} landed`);
+  $("#clock").textContent = fmtS((ev.ms || 0) / 1000);
+  showLanding(ev);
+  if (!S.replaying) {
+    Sound.play(ok === results.length ? "land" : "stop");
+    Alerts.send(ok === results.length ? "Formation landed" : `${ok} of ${results.length} landed`, `${fmtS((ev.ms || 0) / 1000)} · ${results.map(r => `${run.letters[r.id] || ""} ${r.answer || r.status}`).join(" · ").slice(0, 180)}`);
+    loadLog(true);
+  }
+}
+function showLanding(ev) {
+  const run = S.run, box = $("#landing");
+  box.hidden = false;
+  const results = ev.results || [];
+  const ok = results.filter(r => r.status === "done").length;
+  const secs = (ev.ms || 0) / 1000;
+  box.className = "landing" + (ev.error || (results.length && ok === 0) ? " none" : ok < results.length ? " partial" : "");
+  $("#ldK").innerHTML = (ev.error ? icon("alert") : ok === results.length ? icon("check") : icon("info")) + `<span>${ev.error ? "Something went wrong" : !results.length ? "Nothing to fly" : ok === results.length ? "Landed" : "Landed, with gaps"}</span>`;
+  $("#ldH").textContent = ev.error ? "The formation couldn't take off."
+    : !results.length ? (ev.reply || "The planner found nothing to do.")
+    : ok === results.length ? (results.length === 1 ? `Landed in ${fmtS(secs)}.` : `All ${results.length} landed in ${fmtS(secs)}.`)
+    : `${ok} of ${results.length} landed in ${fmtS(secs)}.`;
+  const waited = run?.waited || 0;
+  if (results.length > 1 && ev.speedup >= 1.15) { $("#ldFast").textContent = ev.speedup.toFixed(1) + "×"; $("#ldFastSub").textContent = "faster than one at a time"; }
+  else if (waited >= 1) { $("#ldFast").textContent = fmtS(waited); $("#ldFastSub").textContent = "of it waiting for your OK"; }
+  else { $("#ldFast").textContent = "–"; $("#ldFastSub").textContent = results.length > 1 ? "no overlap this time" : "one jumper, nothing to overlap"; }
+  // The practice brain sends nothing anywhere: its count is what a real model would have read.
+  const scripted = !!run && (run.practice || brainName(run.model) === "the practice brain");
+  $("#ldTok").textContent = ev.error ? "–" : (scripted && ev.tokens ? "~" : "") + fmtN(ev.tokens);
+  $("#ldTokSub").textContent = results.length && results.every(r => r.from_memory) ? "tokens: all from memory" : scripted ? "tokens a real model would read" : "tokens, planner included";
+  $("#ldMem").textContent = results.length ? `${results.filter(r => r.from_memory).length} of ${results.length}` : "–";
+  const missed = results.filter(r => r.status !== "done");
+  $("#ldMiss").hidden = !missed.length && !ev.error;
+  $("#ldMissList").innerHTML = ev.error ? `<li>${icon("alert")}<span>${esc(ev.error)}</span></li>` : missed.map(r => `<li><span class="av xs" style="--c:${esc(r.color || "#fff")}">${esc(run?.letters[r.id] || "?")}</span><span><b>${esc(r.title)}</b>: ${esc(r.answer || r.status)}</span></li>`).join("");
+  $("#ldReply").textContent = results.length ? (ev.reply || "") : "";
+  const own = (run?.plan || []).length && (run.plan || []).every(j => j.launch && !j.window);
+  $("#ldTrust").hidden = !(own && ok);
+  $("#againBtn").hidden = !run?.request;
+  $("#copyAll").hidden = !results.some(r => r.answer);
+  run && (run.results = results);
+}
+$("#againBtn").onclick = () => { if (!S.run) return; if (S.run.practice) practice(); else jump(S.run.request); };
+$("#newBtn").onclick = () => { setPhase("idle"); setStatus("ready", "Ready"); $("#clock").textContent = ""; ask.focus(); };
+$("#copyAll").onclick = async () => {
+  const run = S.run; if (!run?.results) return;
+  const text = run.results.map(r => `${run.letters[r.id] || ""}. ${r.title}: ${r.answer || r.status}`).join("\n");
+  await navigator.clipboard?.writeText(text).catch(() => {});
+  toast("Answers copied");
+};
+
+function summoned() {
+  if (S.view !== "jump") setView("jump");
+  if (S.phase === "landed") { setPhase("idle"); setStatus("ready", "Ready"); }
+  if (S.phase === "idle" || S.phase === "plan") { ask.focus(); ask.select(); }
+}
+window.addEventListener("focus", () => { if (S.phase === "idle" && S.view === "jump" && !typing()) ask.focus(); });
+
+/* --------------------------------------------------------------- keys */
+addEventListener("keydown", e => {
+  if (S.asks.length) {
+    if (e.key === "Enter" && !typing() && !e.target.closest?.("button, a, [role=switch]")) { e.preventDefault(); answer(true); return; }
+    if (e.key === "Escape") { e.preventDefault(); answer(false); return; }
+    if ((e.key === "t" || e.key === "T") && !typing() && !$("#gcTake").hidden) { e.preventDefault(); $("#gcTake").click(); return; }
+  }
+  if (e.ctrlKey && !e.altKey && ["1", "2", "3"].includes(e.key)) { e.preventDefault(); setView(["jump", "log", "gear"][+e.key - 1]); return; }
+  if (typing() || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.key === "/") { e.preventDefault(); if (S.phase === "landed") { setPhase("idle"); setStatus("ready", "Ready"); } setView("jump"); ask.focus(); return; }
+  if ((e.key === "h" || e.key === "H") && S.phase === "flying" && !e.target.closest?.(".lane")) { e.preventDefault(); holdAll(); return; }
+  if (e.code === "Space" && !e.repeat && S.phase === "idle" && S.view === "jump" && !e.target.closest?.("button")) { e.preventDefault(); spaceDown = true; listen(true); }
+});
+let spaceDown = false;
+addEventListener("keyup", e => { if (e.code === "Space" && spaceDown) { spaceDown = false; listen(false); } });
+
+/* ------------------------------------------------------------- logbook */
+async function loadLog(quiet) {
+  try {
+    const [r, m] = await Promise.all([getJSON("/api/runs"), getJSON("/api/memory")]);
+    S.runs = r.runs || []; S.memory = m;
+  } catch (e) { if (!quiet) toast("Couldn't read the logbook."); return; }
+  renderLog(); renderRecent();
+}
+const runTitle = r => r.model === "practice brain" ? "Practice jump: a customer's bug, in four apps" : r.request;
+function jumperDots(js) { return `<span class="dots">${(js || []).map(j => `<i class="${j.status === "done" ? "" : "x"}" style="--c:${esc(j.color || "#fff")}" title="${esc(j.title)}: ${esc(j.status)}"></i>`).join("")}</span>`; }
+function renderLog() {
+  const runs = S.runs || [], mem = S.memory || {routines: [], totals: {}};
+  const t = mem.totals || {};
+  $("#tJumps").textContent = fmtN(runs.length);
+  $("#tRoutines").textContent = fmtN(t.routines);
+  $("#tReplays").textContent = fmtN(t.replays);
+  $("#tSaved").textContent = fmtN(t.tokens_saved);
+  $("#logCount").textContent = runs.length ? String(runs.length) : "";
+  $("#logJumps").innerHTML = runs.length ? runs.map((r, i) => {
+    const js = r.jumpers || [], ok = js.filter(j => j.status === "done").length;
+    return `<div class="lrow"><div style="min-width:0"><div class="q">${esc(runTitle(r))}</div>
+      <div class="meta">${jumperDots(js)}<span>${r.error ? "error" : `${ok} of ${js.length} landed`}</span>${r.ms != null ? `<span>${fmtS(r.ms / 1000)}</span>` : ""}${r.tokens != null ? `<span>${fmtN(r.tokens)} tokens</span>` : ""}<span>${esc(ago(r.t))}</span></div></div>
+      <div class="side"><button class="btn small" data-again="${i}">${icon("again")}Again</button></div></div>`;
+  }).join("") : `<div class="empty"><b>No jumps yet</b>Your first one lands here.</div>`;
+  const rs = mem.routines || [];
+  $("#logMemory").innerHTML = (mem.enabled === false ? `<div class="coach">${icon("info")}<span>Muscle memory is off in Gear: nothing new is saved.</span></div>` : "") + (rs.length ? rs.map(r => `<div class="lrow"><div style="min-width:0"><div class="q">${esc(r.task)}</div>
+      <div class="meta"><span class="chip">${esc(r.app)}</span><span>${r.steps} step${r.steps === 1 ? "" : "s"}</span><span>replayed ${r.uses}×</span><span>${fmtN(r.tokens)} tokens a time, first run ${fmtS(r.ms / 1000)}</span>${r.last_used ? `<span>last ${esc(ago(r.last_used))}</span>` : ""}</div></div>
+      <div class="side"><button class="btn small" data-forget="${esc(r.key)}" title="Forget this routine">${icon("trash")}Forget</button></div></div>`).join("")
+    : `<div class="empty"><b>Nothing remembered yet</b>When a jumper finishes a job, its steps are saved here. The same job next time replays without the model.</div>`);
+  const total = t.tokens_saved || 0;
+  $("#memline").hidden = !t.routines;
+  $("#memText").innerHTML = t.routines ? `Muscle memory: <b>${fmtN(t.routines)}</b> routine${t.routines === 1 ? "" : "s"}, <b>${fmtN(t.replays)}</b> replay${t.replays === 1 ? "" : "s"}, <b>${fmtN(total)}</b> tokens saved.` : "";
+}
+function renderRecent() {
+  const runs = (S.runs || []).slice(0, 3);
+  $(".recentsec").hidden = !runs.length;
+  $("#recent").innerHTML = runs.map((r, i) => `<button class="rrow" data-again="${i}" title="Put it in the dive bar">${jumperDots(r.jumpers)}<span class="q">${esc(runTitle(r))}</span><span class="m">${r.ms != null ? fmtS(r.ms / 1000) + " · " : ""}${esc(ago(r.t))}</span></button>`).join("");
+}
+document.addEventListener("click", async e => {
+  const again = e.target.closest("[data-again]");
+  if (again) {
+    const r = S.runs[+again.dataset.again]; if (!r) return;
+    if (r.model === "practice brain") { setView("jump"); practice(); return; }
+    setView("jump"); setPhase("idle"); setStatus("ready", "Ready");
+    ask.value = r.request; grow(); firstLook(); ask.focus();
+    return;
+  }
+  const forget = e.target.closest("[data-forget]");
+  if (forget) {
+    const r = await api("/api/memory/forget", {key: forget.dataset.forget});
+    toast(r.ok ? "Forgotten" : "Couldn't forget it"); loadLog(true);
+  }
+});
+$("#segJumps").onclick = () => { $("#segJumps").setAttribute("aria-pressed", "true"); $("#segMemory").setAttribute("aria-pressed", "false"); $("#logJumps").hidden = false; $("#logMemory").hidden = true; };
+$("#segMemory").onclick = () => { $("#segJumps").setAttribute("aria-pressed", "false"); $("#segMemory").setAttribute("aria-pressed", "true"); $("#logJumps").hidden = true; $("#logMemory").hidden = false; };
+$("#logRefresh").onclick = () => loadLog();
+
+/* ---------------------------------------------------------------- gear */
+async function loadGear() {
+  try { S.gear = await getJSON("/api/settings"); } catch (e) { toast("Couldn't read the settings."); return; }
+  renderGear();
+}
+function renderGear() {
+  const g = S.gear, s = g.settings, f = g.found || {};
+  const opts = f.options || [];
+  const known = new Set(opts.map(o => o.spec));
+  const modelOpts = opts.map(o => `<option value="${esc(o.spec)}"${o.spec === s.model ? " selected" : ""}>${esc(o.label)}</option>`).join("") + (s.model && !known.has(s.model) ? `<option value="${esc(s.model)}" selected>${esc(s.model)}</option>` : "");
+  $("#gModel").innerHTML = modelOpts;
+  $("#gModelCustom").value = "";
+  const plannerOpts = `<option value=""${!s.planner_model ? " selected" : ""}>Same as the jumpers</option>` + opts.filter(o => o.spec).map(o => `<option value="${esc(o.spec)}"${o.spec === s.planner_model ? " selected" : ""}>${esc(o.label)}</option>`).join("") + (s.planner_model && !known.has(s.planner_model) ? `<option value="${esc(s.planner_model)}" selected>${esc(s.planner_model)}</option>` : "");
+  $("#gPlanner").innerHTML = plannerOpts;
+  const found = [];
+  if (f.claude_cli) found.push("Claude Code, signed in");
+  for (const k of f.keys || []) found.push(`${k} API key`);
+  if (f.ollama) found.push(`Ollama: ${f.ollama}`);
+  $("#gFound").innerHTML = (found.length ? found.map(x => `<span class="chip">${esc(x)}</span>`).join("") : `<span class="small">No model found yet. Sign in to Claude Code, set an API key, or start Ollama.</span>`) + (f.auto ? `<span class="small" style="flex-basis:100%">Now using ${esc(brainName(g.model))}${!s.model ? ` (picked because ${esc(f.auto.why)})` : ""}.</span>` : "");
+  $("#gMax").value = s.max_jumpers; $("#gMaxOut").textContent = s.max_jumpers;
+  for (const sw of $$(".sw[data-key]")) sw.setAttribute("aria-checked", String(!!s[sw.dataset.key]));
+  for (const b of $$("#gConfirm button")) b.setAttribute("aria-pressed", String(b.dataset.v === (s.confirm === "yes" ? "ask" : s.confirm)));
+  for (const b of $$("#gFocus button")) b.setAttribute("aria-pressed", String(b.dataset.v === s.focus));
+  for (const b of $$("#gBrowser button")) b.setAttribute("aria-pressed", String(b.dataset.v === (s.browser || "formation")));
+  $("#browserNote").textContent = {formation: "Formation's browser is a separate profile on this PC. Sign in there once to the apps jumpers may use; your own browser is never touched.", private: "Jumpers browse in a private window with no accounts: fine for public sites, but they can't use your apps.", own: "Jumpers browse in your own profile, with everything you are signed in to. Gear checks still stop anything risky."}[s.browser || "formation"];
+  $("#gSignin").disabled = (s.browser || "formation") !== "formation";
+  $("#gOff").value = s.off_limits || ""; $("#gAsk").value = s.always_ask || "";
+  $("#gConfig").textContent = g.config; $("#gRuns").textContent = g.runs;
+  $("#gVersion").textContent = S.state?.version || "";
+  $("#summonState").textContent = S.state?.summon ? `${S.state.summon} is ready: it brings Formation forward from any app.` : (s.summon ? "Not registered in this session (another app may own the keys, or this isn't Windows). Takes effect the next time you start Formation." : "Off. Takes effect the next time you start Formation.");
+  $("#forgetNote").textContent = S.memory?.totals?.routines ? `Removes all ${S.memory.totals.routines} saved routines. Your run logs stay.` : "Removes every saved routine. Your run logs stay.";
+}
+async function saveGear(changes, quiet) {
+  const r = await api("/api/settings", {changes});
+  if (r.status === 409) { toast("Change settings after the landing."); loadGear(); return; }
+  if (!r.ok) { toast("Couldn't save: " + (await r.text())); return; }
+  S.gear = await r.json();
+  renderGear();
+  if (S.gear.changed?.length && !quiet) { toast("Saved"); }
+  $("#brainName").textContent = brainName(S.gear.model);
+}
+$("#gModel").onchange = () => saveGear({model: $("#gModel").value});
+$("#gModelCustom").onchange = () => { const v = $("#gModelCustom").value.trim(); if (v) saveGear({model: v}); };
+$("#gPlanner").onchange = () => saveGear({planner_model: $("#gPlanner").value});
+$("#gMax").oninput = () => { $("#gMaxOut").textContent = $("#gMax").value; };
+$("#gMax").onchange = () => saveGear({max_jumpers: +$("#gMax").value});
+$$(".sw[data-key]").forEach(sw => sw.onclick = () => saveGear({[sw.dataset.key]: sw.getAttribute("aria-checked") !== "true"}));
+$$("#gConfirm button").forEach(b => b.onclick = () => saveGear({confirm: b.dataset.v}));
+$$("#gFocus button").forEach(b => b.onclick = () => saveGear({focus: b.dataset.v}));
+$$("#gBrowser button").forEach(b => b.onclick = () => saveGear({browser: b.dataset.v}));
+$("#gSignin").onclick = async () => {
+  let j = {};
+  try { const r = await api("/api/signin", {}); j = await r.json(); } catch (e) { j = {error: "Formation isn't answering."}; }
+  toast(j.opened ? "Formation's browser is open: sign in to your apps there." : (j.why || j.error || "Couldn't open Formation's browser."));
+};
+for (const id of ["#gOff", "#gAsk"]) $(id).onchange = () => saveGear({[$(id).dataset.key]: $(id).value});
+$("#forgetAll").onclick = async () => {
+  const b = $("#forgetAll");
+  if (!b.classList.contains("armed")) { b.classList.add("armed"); b.innerHTML = icon("trash") + "Click again to forget"; setTimeout(() => { b.classList.remove("armed"); b.innerHTML = icon("trash") + "Forget all"; }, 4000); return; }
+  b.classList.remove("armed"); b.innerHTML = icon("trash") + "Forget all";
+  const keys = (S.memory?.routines || []).map(r => r.key);
+  for (const key of keys) await api("/api/memory/forget", {key});
+  toast(keys.length ? `Forgot ${keys.length} routine${keys.length === 1 ? "" : "s"}` : "Nothing to forget");
+  loadLog(true);
+};
+
+/* ------------------------------------------------------- welcome, start */
+async function boot() {
+  try { S.state = await getJSON("/api/state"); } catch (e) { return; }
+  const model = S.state.model;
+  $("#brainName").textContent = brainName(model);
+  const practiceOnly = model === "demo";
+  $("#brainline").classList.toggle("none", practiceOnly);
+  $("#wBrain").classList.toggle("none", practiceOnly);
+  $("#wBrainText").innerHTML = practiceOnly ? "No model found yet. The practice jump doesn't need one." : `Your brain: <b>${esc(brainName(model))}</b>`;
+  if (!S.state.logged && !localStorage.getItem("formation.welcomed")) $("#welcome").classList.add("show");
+  if (S.state.summon) $(".dive .hint").insertAdjacentHTML("beforeend", `<span class="h2"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> from any app</span>`);
+  loadLog(true);
+}
+function closeWelcome() { localStorage.setItem("formation.welcomed", "1"); $("#welcome").classList.remove("show"); }
+$("#wSkip").onclick = () => { closeWelcome(); ask.focus(); };
+$("#wPractice").onclick = () => { closeWelcome(); practice(); };
+$("#welcome").addEventListener("keydown", e => { if (e.key === "Escape") { closeWelcome(); ask.focus(); } });
+
+function connect() {
+  const es = new EventSource(`/events?token=${encodeURIComponent(TOKEN)}`);
+  es.onopen = () => { document.body.classList.remove("offline-on"); S.replaying = true; resetRun(); if (S.phase === "flying" || S.phase === "landed") setPhase("idle"); setStatus("ready", "Ready"); };
+  es.onmessage = m => { try { on(JSON.parse(m.data)); } catch (e) { console.error(e); } };
+  es.onerror = () => { setStatus("offline", "Disconnected"); document.body.classList.add("offline-on"); es.close(); setTimeout(connect, 1500); };
+}
+boot();
+connect();
+grow();
+if (!$("#welcome").classList.contains("show")) ask.focus();
+</script>
+</body>
+</html>
