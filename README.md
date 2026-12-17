@@ -35,6 +35,9 @@ pip install git+https://github.com/adil0055/formation
 formation ui
 ```
 
+If PowerShell says `formation` is not recognized, Python's `Scripts` folder isn't on your PATH: run
+`py -m formation ui` instead (every command works that way).
+
 The app opens on the left of your screen and offers a **practice jump**: a customer reports a bug, and
 four jumpers handle it at once in Formation's practice apps (reply in the inbox, file the issue, write
 the call notes, tell #support). A scripted brain flies it, so you need no model and no key. Hold a jumper
